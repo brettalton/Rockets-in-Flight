@@ -293,8 +293,18 @@ function preview()
 {
     clearTimeout( timer );
     timer = null;
+
+    // A hidden mobile frame has no layout. Wait until it has a viewport before loading it.
+    //
+    if ( !frame.clientWidth || pendingView === undefined )
+    {
+
+        return;
+    }
+
     const html = pageHTML( original, currentDesign() );
     frame.srcdoc = html.replace( "<body ", '<body data-preview="' + pendingView + '" ' );
+    pendingView = undefined;
 }
 
 // Recompute numbering and available actions after changing the order or arrangement.
@@ -349,7 +359,7 @@ function displayPreview( visible )
 
     // Finish the last edit before the first tap in the preview can change the page.
     //
-    if ( visible && timer )
+    if ( visible )
     {
         preview();
     }
@@ -616,6 +626,10 @@ function connect()
 
 function connectPreview()
 {
+    // Covers the transition from a phone layout to side-by-side editing on a wider screen.
+    //
+    const observer = new ResizeObserver( preview );
+    observer.observe( frame );
     byId( "show" ).addEventListener( "click", () => displayPreview( true ) );
     byId( "edit" ).addEventListener( "click", () => displayPreview( false ) );
 

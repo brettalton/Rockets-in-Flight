@@ -131,7 +131,7 @@ button
     justify-content: center;
 }
 
-button:hover
+button:where(:not([aria-pressed="true"])):hover
 {
     background: #0001;
 }
@@ -353,17 +353,9 @@ iframe
         padding-block: 0.35rem;
     }
 
-    /* Keep a real viewport while editing. An iframe refreshed under display:none can
-       finish loading with a zero-sized document even after the frame is revealed. */
-    main > form, #view
-    {
-        grid-area: 1 / 1;
-    }
-
     body:not(.viewing) #view, .viewing form
     {
-        visibility: hidden;
-        pointer-events: none;
+        display: none;
     }
 
     #view
@@ -427,6 +419,7 @@ form, .section, #contact-fields
 
 .section, #contact-fields
 {
+    scroll-margin-top: 1.75rem;
     padding-top: 0.6rem;
     border-top: 2px solid;
 }

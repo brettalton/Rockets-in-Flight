@@ -357,6 +357,12 @@ test( "reorder sections and navigate an exported app with Back, Forward and dire
     await preview.locator( "#contact:visible" ).waitFor();
     await page.tap( "#edit" );
     assert.ok( await page.locator( "#settings" ).isVisible() );
+
+    // A phone edit also needs to appear if rotating a tablet reveals the preview.
+    //
+    await page.fill( "#headline", "Updated cover" );
+    await page.setViewportSize( { width: 1100, height: 770 } );
+    await preview.getByText( "Updated cover" ).waitFor();
     const html = await savePage( page );
     const app = await browser.newPage();
     app.setDefaultTimeout( 12000 );
