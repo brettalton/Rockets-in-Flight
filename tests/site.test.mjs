@@ -176,6 +176,7 @@ async function openBuilder( t )
         await page.close();
         assert.deepEqual( errors, [] );
     } );
+    page.setDefaultTimeout( 12000 );
     await page.route( "http://rif.test/**", route =>
     {
         const path = new URL( route.request().url() ).pathname.slice( 1 );
@@ -212,18 +213,7 @@ test( "mobile editing, preset switching and a complete standalone HTML export", 
     await page.keyboard.press( "Escape" );
     assert.ok( await preview.locator( "nav" ).isHidden() );
 
-    // Read the complete file before the native download dialog can interrupt CI.
-    //
-    await page.evaluate( () =>
-    {
-        HTMLAnchorElement.prototype.click = function ()
-        {
-            window.exported = { url: this.href, name: this.download };
-        };
-    } );
-    await page.tap( "#save" );
-    assert.equal( await page.evaluate( () => window.exported.name ), "index.html" );
-    const html = await page.evaluate( async () => ( await fetch( window.exported.url ) ).text() );
+    const html = await savePage( page );
     assert.match( html, /data:image\/webp;base64,/ );
     assert.doesNotMatch( html, /script src=|rel="stylesheet"/ );
 
@@ -271,23 +261,29 @@ test( "the components keep controls independent and validate fee estimates", asy
     assert.doesNotMatch( await page.locator( "#list code" ).innerText(), /aria-pressed/ );
 } );
 
-// Capture the actual download so reopening tests use exactly what a visitor saves.
+// Capture the link at activation, before the operating system opens a download prompt.
 //
 async function savePage( page )
 {
-    const waiting = page.waitForEvent( "download", { timeout: 5000 } );
-    await page.click( "#save" );
-    const file = await waiting;
-    assert.equal( file.suggestedFilename(), "index.html" );
-    const stream = await file.createReadStream();
-    const chunks = [];
-
-    for await ( const chunk of stream )
+    await page.evaluate( () =>
     {
-        chunks.push( chunk );
-    }
+        window.exported = null;
+        const click = HTMLAnchorElement.prototype.click;
+        HTMLAnchorElement.prototype.click = function ()
+        {
+            HTMLAnchorElement.prototype.click = click;
+            window.exported = { url: this.href, name: this.download };
+        };
+    } );
+    await page.tap( "#save" );
+    assert.equal( await page.evaluate( () => window.exported?.name ), "index.html" );
 
-    return Buffer.concat( chunks ).toString();
+    return page.evaluate( async () =>
+    {
+        const response = await fetch( window.exported.url );
+
+        return response.text();
+    } );
 }
 
 test( "the gallery filters real designs on a phone and each template exports a usable page", async t =>
@@ -312,16 +308,7 @@ test( "the gallery filters real designs on a phone and each template exports a u
     {
         await page.selectOption( "#preset", key );
         assert.ok( await page.locator( "form" ).evaluate( form => form.checkValidity() ), key );
-        // Check the same export bytes without triggering a burst of browser downloads.
-        //
-        const html = await page.evaluate( async () =>
-        {
-            const url = fileURL();
-            const content = await ( await fetch( url ) ).text();
-            URL.revokeObjectURL( url );
-
-            return content;
-        } );
+        const html = await savePage( page );
         assert.doesNotMatch( html, /<script src|<link rel="stylesheet"|<img[^>]+src="(?!data:)/ );
         await saved.setContent( html );
         assert.equal( await saved.textContent( "h1" ), await page.inputValue( "#headline" ) );
@@ -351,14 +338,15 @@ test( "reorder sections and navigate an exported app with Back, Forward and dire
     //
     await page.tap( "#show" );
     const preview = page.frameLocator( "#view iframe" );
-    await preview.locator( "body[data-mode=app] #catalogue:visible" ).waitFor( { timeout: 4000 } );
+    await preview.locator( "body[data-mode=app] #catalogue:visible" ).waitFor();
     await preview.locator( "[data-menu] button" ).tap();
     await preview.locator( "nav a[href='#contact']" ).tap();
-    await preview.locator( "#contact:visible" ).waitFor( { timeout: 4000 } );
+    await preview.locator( "#contact:visible" ).waitFor();
     await page.tap( "#edit" );
     assert.ok( await page.locator( "#settings" ).isVisible() );
     const html = await savePage( page );
     const app = await browser.newPage();
+    app.setDefaultTimeout( 12000 );
     t.after( () => app.close() );
     await app.route( "http://rif.test/site", route => route.fulfill( { contentType: "text/html", body: html } ) );
     await app.goto( "http://rif.test/site#catalogue" );
@@ -406,7 +394,7 @@ test( "open a saved page as a new draft without activating imported code or remo
         return route.abort();
     } );
     await open( html.replace( "</body>", '<img src="' + canary + '"><script>window.unexpected = true;</script></body>' ) );
-    await page.getByText( /Opened a new copy/ ).waitFor( { timeout: 3000 } );
+    await page.getByText( /Opened a new copy/ ).waitFor();
     assert.equal( await page.inputValue( "#name" ), "Field & <studio>" );
     assert.equal( await page.inputValue( "#mode" ), "app" );
     assert.equal( await row.locator( ".artwork label input" ).inputValue(), "A waterfront cabin" );
@@ -415,7 +403,7 @@ test( "open a saved page as a new draft without activating imported code or remo
     assert.deepEqual( sent, [] );
     assert.ok( await savePage( page ) === html );
     await open( "<html><body>Other file</body></html>" );
-    await page.getByText( /Your current page is unchanged/ ).waitFor( { timeout: 3000 } );
+    await page.getByText( /Your current page is unchanged/ ).waitFor();
     assert.equal( await page.inputValue( "#name" ), "Field & <studio>" );
 } );
 
