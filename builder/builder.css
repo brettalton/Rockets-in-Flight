@@ -394,7 +394,7 @@ iframe
 }
 
 /* Keep the controls in pairs until a label or the device needs a full line. */
-.options, #sections, .section
+.options, #sections, .section, #contact-fields
 {
     display: grid;
     gap: 0.75rem;
@@ -407,7 +407,7 @@ iframe
     font-size: 0.9rem;
 }
 
-form, .section
+form, .section, #contact-fields
 {
     grid-template-columns: minmax(0, 1fr);
 }
@@ -417,13 +417,13 @@ form, .section
     min-width: 0;
 }
 
-.section
+.section, #contact-fields
 {
     padding-top: 0.6rem;
     border-top: 2px solid;
 }
 
-.section legend
+.section legend, #contact-fields legend
 {
     padding-right: 0.5em;
 }
@@ -623,7 +623,7 @@ body:has(dialog[open])
 
 form
 {
-    scroll-padding-top: 7rem;
+    scroll-padding-top: 9rem;
 }
 
 form > h2
@@ -631,4 +631,99 @@ form > h2
     border-top: 2px solid;
     padding-top: 1rem;
     margin-bottom: 0;
+}
+
+.page-tools
+{
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0.6rem;
+    align-items: end;
+}
+
+#add-page, #folder
+{
+    background: var(--ink);
+    color: var(--paper);
+}
+
+.page-tools button
+{
+    font-size: 0.93rem;
+}
+
+.page-tools label
+{
+    min-width: 0;
+}
+
+#new, #downloads
+{
+    width: min(94vw, 31rem);
+    max-width: none;
+    max-height: 90dvh;
+    border: 2px solid;
+    padding: var(--space);
+    background: var(--paper);
+    color: var(--ink);
+}
+
+#new::backdrop, #downloads::backdrop
+{
+    background: #10111599;
+}
+
+:is(#new, #downloads)[open]
+{
+    display: grid;
+    gap: 1rem;
+}
+
+:is(#new, #downloads) h2
+{
+    font-size: clamp(1.5rem, 4vw, 2rem);
+}
+
+#patterns
+{
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.6rem;
+}
+
+#patterns button
+{
+    font-size: 0.95rem;
+    justify-content: start;
+    overflow-wrap: anywhere;
+}
+
+#files a
+{
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    border-top: 1px solid;
+    overflow-wrap: anywhere;
+    font-weight: 700;
+}
+
+#new .plain
+{
+    display: inline;
+    font-size: 1em;
+}
+
+.swatches
+{
+    gap: clamp(0.3rem, 1vw, 0.8rem);
+}
+
+@media (max-width: 30rem)
+{
+    #library h2
+    {
+        font-size: 1.25rem;
+        max-width: 65%;
+    }
 }

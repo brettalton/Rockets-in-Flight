@@ -7,6 +7,8 @@
     <link rel="icon" href="../assets/mark.svg">
     <link rel="stylesheet" href="builder.css">
     <script defer src="library.js"></script>
+    <script defer src="sites.js"></script>
+    <script defer src="export.js"></script>
     <script defer src="compose.js"></script>
     <script defer src="restore.js"></script>
     <script defer src="builder.js"></script>
@@ -31,8 +33,8 @@
                 <nav aria-label="Jump to settings">
                     <button type="button" data-jump="preset">Design</button>
                     <button type="button" data-jump="name">Content</button>
-                    <button type="button" data-jump="sections">Sections</button>
-                    <button type="button" data-jump="copy">Export</button>
+                    <button type="button" data-jump="jump">Pages</button>
+                    <button type="button" data-jump="separate">Export</button>
                 </nav>
             </div>
             <div class="tools">
@@ -44,6 +46,10 @@
             <label>Template
                 <select id="preset"></select>
             </label>
+            <div class="page-tools">
+                <label>Edit a page<select id="jump"></select></label>
+                <button type="button" id="add-page">Add page</button>
+            </div>
             <div class="options">
                 <label>Page layout
                     <select id="hero">
@@ -86,7 +92,6 @@
             <label>Name<input id="name" required maxlength="64" value="North Studio"></label>
             <label>Headline<input id="headline" required maxlength="120" value="Prints for wild places."></label>
             <label>Intro<textarea id="intro" required maxlength="420" rows="3">A small illustration studio making posters and maps for the outdoors.</textarea></label>
-            <label>Email<input type="email" required id="email" maxlength="180" value="hello@example.com"></label>
             <fieldset>
                 <legend>Accent</legend>
                 <div class="swatches">
@@ -94,6 +99,7 @@
                     <input type="radio" name="accent" aria-label="Cobalt" value="#224cb5" style="--color:#224cb5">
                     <input type="radio" name="accent" aria-label="Teal" value="#086f6e" style="--color:#086f6e">
                     <input type="radio" name="accent" aria-label="Violet" value="#6945ab" style="--color:#6945ab">
+                    <input type="radio" name="accent" aria-label="Forest" value="#13442e" style="--color:#13442e">
                 </div>
             </fieldset>
             <div class="row">
@@ -104,16 +110,32 @@
             <label id="description" hidden>Image description<input id="alt" maxlength="250"></label>
             <p>JPEG, PNG or WebP up to 5 MB each. Pictures stay in this tab and the saved file.</p>
             <p id="status" role="status"></p>
-            <h2>Sections</h2>
-            <p>Each section becomes a navigation link. Add items and change their arrangement here.</p>
+            <h2>Pages</h2>
+            <p>Each page gets a link in your menu. On a scrolling site these become sections of one page.</p>
             <div id="sections"></div>
-            <button id="add-section" type="button">Add section</button>
-            <h2>Use elsewhere</h2>
+            <button id="add-section" type="button">Add blank page</button>
+            <fieldset id="contact-fields">
+                <legend>Contact</legend>
+                <label>Heading<input id="contactTitle" maxlength="80" placeholder="Contact"></label>
+                <label>Introduction<textarea id="invitation" rows="3" maxlength="400"></textarea></label>
+                <label>Email<input type="email" required id="email" maxlength="180" value="hello@example.com"></label>
+                <label>Phone<input type="tel" id="phone" maxlength="48"></label>
+                <label>Address or area<textarea id="location" maxlength="220" rows="2"></textarea></label>
+                <label>Map link<input type="url" id="directions" placeholder="https://" pattern="https?://.+"></label>
+                <label>Opening hours<textarea id="hours" rows="2" maxlength="240"></textarea></label>
+                <p>Leave optional details blank to hide them. The email link opens the visitor’s mail app.</p>
+            </fieldset>
+            <h2>Export</h2>
             <p>Save HTML keeps the design, images and interactions together. Use Open HTML to edit your saved RIF page later.</p>
+            <button id="separate" type="button" disabled>Save separate pages</button>
+            <p>Get linked files for a static site. Keep your single HTML file to edit the whole site later.</p>
+            <label>Section for Bootstrap 5<select id="fragment"></select></label>
+            <button id="bootstrap" type="button" disabled>Copy Bootstrap HTML</button>
+            <p>Paste into a site with Bootstrap 5 CSS. Includes any pictures in this section.</p>
             <button id="copy" type="button" disabled>Copy WordPress blocks</button>
             <p>Paste into the WordPress code editor. Your theme styles the text. Add your picture through the Media Library.</p>
             <p role="status" id="copied"></p>
-            <label id="manual" hidden>Copy these blocks<textarea id="markup" rows="5" readonly></textarea></label>
+            <label id="manual" hidden>Copy the selected code<textarea id="markup" rows="5" readonly></textarea></label>
         </form>
         <section id="view" aria-labelledby="preview">
             <div class="row">
@@ -131,9 +153,28 @@
             </div>
         </section>
     </main>
+    <dialog id="new" aria-labelledby="new-title">
+        <div class="row">
+            <h2 id="new-title">Add a page</h2>
+            <button type="button" id="cancel-page">Close</button>
+        </div>
+        <p>Choose a layout. Your fonts, colours and spacing carry over.</p>
+        <div id="patterns"></div>
+        <p>Every site already includes a <button type="button" id="contact-jump" class="plain">Contact page</button>.</p>
+    </dialog>
+    <dialog id="downloads" aria-labelledby="download-title">
+        <div class="row">
+            <h2 id="download-title">Site files</h2>
+            <button type="button" id="done">Close</button>
+        </div>
+        <button id="folder" type="button" hidden>Save all to an empty folder</button>
+        <p>Save these files together with the names shown. Keep your editable copy in a different folder. Open index.html to start.</p>
+        <div id="files"></div>
+        <p id="result" role="status"></p>
+    </dialog>
     <dialog id="library" aria-labelledby="collection-title">
         <div class="row">
-            <h2 id="collection-title">Page templates</h2>
+            <h2 id="collection-title">Site and page templates</h2>
             <button type="button" id="close">Close</button>
         </div>
         <div id="families" class="row" role="group" aria-label="Template collection"></div>
@@ -145,9 +186,11 @@
             <div class="row">
                 <button type="button" data-move="-1">Up</button>
                 <button type="button" data-move="1">Down</button>
-                <button type="button" class="plain" data-delete>Remove section</button>
+                <button type="button" class="plain" data-delete>Remove page</button>
             </div>
-            <label>Section title<input required maxlength="65" class="title"></label>
+            <label>Page heading<input required maxlength="65" class="title"></label>
+            <label>Menu label<input class="short" maxlength="34" placeholder="Use page heading"></label>
+            <label>Introduction<textarea class="summary" maxlength="500" rows="2"></textarea></label>
             <label>Arrangement
                 <select class="layout">
                     <option value="index">Filterable list</option>
@@ -158,6 +201,8 @@
                     <option value="timeline">Timeline</option>
                     <option value="stories">Editorial columns</option>
                     <option value="quotes">Quotations</option>
+                    <option value="team">Team profiles</option>
+                    <option value="about">About with pictures</option>
                 </select>
             </label>
             <div class="items"></div>

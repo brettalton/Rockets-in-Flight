@@ -775,3 +775,218 @@
         grid-column: 2;
     }
 }
+
+/* On routed and multi-file sites each view gets the page's full title scale. */
+.rif.site:is([data-mode="app"], [data-mode="files"]) :is([data-catalogue] > .row, .details)
+{
+    padding-block: var(--gap);
+    border-top: var(--rule);
+}
+
+.rif.site:is([data-mode="app"], [data-mode="files"]) :is([data-catalogue], .details) :is(h1, h2)
+{
+    font-size: clamp(2.55rem, 7.8cqi, 6.5rem);
+    line-height: 1.04;
+}
+
+.rif.site[data-rif-template="studio"], .rif.site[data-collection="studio"]
+{
+    --paper: #faf7ef;
+    --ink: #15150f;
+}
+
+.rif.site :is([data-catalogue] > p, .details > p)
+{
+    max-width: 55ch;
+    margin-bottom: var(--gap);
+    line-height: 1.48;
+}
+
+.rif.site .details
+{
+    border-top: var(--rule);
+    padding-block: var(--gap);
+}
+
+.rif.site .details h2, .rif.site .details h1
+{
+    margin-bottom: var(--gap);
+}
+
+.rif.site .details dl
+{
+    display: grid;
+    grid-template-columns: 1fr 2fr;
+    margin: 0 0 var(--gap);
+    border-block-end: var(--rule);
+}
+
+.rif.site .details :is(dt, dd)
+{
+    padding-block: var(--inset);
+    margin: 0;
+    min-width: 0;
+    border-top: var(--rule);
+    white-space: pre-line;
+}
+
+.rif.site .details dt
+{
+    padding-right: 0.5rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    font-size: clamp(0.76rem, 1.4cqi, 0.98rem);
+    letter-spacing: 0.07em;
+    display: flex;
+    align-items: center;
+}
+
+.rif.site .details a:not(.button)
+{
+    text-decoration-thickness: 1px;
+}
+
+.rif.site .details .button
+{
+    gap: 1.25em;
+}
+
+.rif.site .details .button::after
+{
+    content: "→";
+}
+
+.rif.site .details > p:empty
+{
+    display: none;
+}
+
+.rif.site [data-layout="team"] ul
+{
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+    gap: var(--gap) clamp(1rem, 2.6cqi, 2rem);
+    border-top: var(--rule);
+    padding-top: var(--gap);
+}
+
+.rif.site [data-layout="team"] li
+{
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    gap: 0.62rem;
+    padding: 0;
+    border-top: none;
+}
+
+.rif.site [data-layout="team"] li img
+{
+    aspect-ratio: 4 / 5;
+    max-height: none;
+    object-fit: cover;
+    object-position: center 38%;
+    margin-bottom: 0.5rem;
+}
+
+.rif.site [data-layout="team"] li span
+{
+    text-transform: uppercase;
+    letter-spacing: 0.09em;
+    font-size: clamp(0.78rem, 1.4cqi, 1rem);
+}
+
+.rif.site [data-layout="about"] li
+{
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.75rem;
+    padding-block: var(--inset);
+}
+
+.rif.site [data-layout="about"] li:first-child
+{
+    border-top: none;
+    padding-top: 0;
+}
+
+.rif.site [data-layout="about"] li img
+{
+    object-fit: cover;
+    object-position: center;
+    aspect-ratio: 2 / 1;
+    max-height: 37rem;
+    margin-bottom: var(--inset);
+}
+
+.rif.site [data-layout="about"] li p
+{
+    max-width: 64ch;
+    line-height: 1.5;
+}
+
+@container (max-width: 31rem)
+{
+    .rif.site [data-layout="about"] li img
+    {
+        aspect-ratio: 4 / 3;
+    }
+}
+
+@container (min-width: 32rem) and (max-width: 44rem)
+{
+    .rif.site:is([data-mode="app"], [data-mode="files"]) :is([data-catalogue], .details) :is(h1, h2)
+    {
+        font-size: clamp(3rem, 10cqi, 4.25rem);
+    }
+
+    .rif.site :is([data-catalogue] > p, .details > p)
+    {
+        font-size: 1.12rem;
+    }
+
+    .rif.site [data-layout="team"] ul:has(> li:nth-child(3):last-child)
+    {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .rif.site [data-layout="team"] li img
+    {
+        aspect-ratio: 2 / 3;
+    }
+}
+
+@container (min-width: 52rem)
+{
+    .rif.site [data-layout="about"] li
+    {
+        grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+        align-items: baseline;
+        column-gap: var(--gap);
+    }
+
+    .rif.site [data-layout="about"] li img
+    {
+        grid-column: 1 / -1;
+        aspect-ratio: 2.4;
+    }
+
+    .rif.site [data-layout="about"] li p
+    {
+        grid-column: 2;
+        grid-row: 1 / span 2;
+    }
+
+    .rif.site [data-layout="about"] li:has(img) p
+    {
+        grid-row-start: 2;
+    }
+}
+
+@media print
+{
+    .rif.site [data-layout="team"] li
+    {
+        break-inside: avoid;
+    }
+}

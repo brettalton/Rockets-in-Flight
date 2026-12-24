@@ -4,10 +4,11 @@ const byId = id => document.getElementById( id );
 const form = byId( "settings" );
 const frame = document.querySelector( "#view iframe" );
 const statusLine = byId( "status" );
-const fields = [ "name", "headline", "intro", "email", "hero", "face", "space", "measure", "mode", "alt" ];
-const colours = { rust: "#ae310d", blue: "#224cb5", pine: "#086f6e", plum: "#6945ab" };
+const fields = [ "contactTitle", "invitation", "location", "hours", "phone", "directions",
+    "name", "headline", "intro", "email", "hero", "face", "space", "measure", "mode", "alt" ];
+const pictures = {};
 const categoryNames = {
-    index: "Category", menu: "Price", prices: "Price", steps: "Duration",
+    team: "Role", about: "Subtitle", index: "Category", menu: "Price", prices: "Price", steps: "Duration",
     timeline: "Time or date", cards: "Label", stories: "Byline", quotes: "Attribution"
 };
 
@@ -36,6 +37,8 @@ function readSection( group )
     const items = Array.from( group.querySelectorAll( ".item" ), readItem );
 
     return {
+        label: group.querySelector( ".short" ).value.trim(),
+        summary: group.querySelector( ".summary" ).value.trim(),
         heading: group.querySelector( ".title" ).value.trim(),
         layout: group.querySelector( ".layout" ).value,
         items
@@ -87,6 +90,8 @@ function addSectionEditor( values )
     const group = byId( "section" ).content.cloneNode( true ).firstElementChild;
     const title = group.querySelector( ".title" );
     title.value = values.heading;
+    group.querySelector( ".short" ).value = values.label || "";
+    group.querySelector( ".summary" ).value = values.summary || "";
     group.querySelector( ".layout" ).value = values.layout;
     values.items.forEach( item => addRow( group, item ) );
     group.querySelector( ".add" ).addEventListener( "click", () =>
@@ -130,6 +135,13 @@ function addSectionEditor( values )
 //
 function defaults( key )
 {
+
+    if ( Object.hasOwn( sets, key ) )
+    {
+
+        return siteDesign( key, pictures );
+    }
+
     const layout = layouts[key];
     const media = images[layout.picture] || {};
 
@@ -187,7 +199,7 @@ function showGallery( family )
         tab.setAttribute( "aria-pressed", String( tab.textContent === family ) );
     }
 
-    for ( const [ key, layout ] of Object.entries( layouts ) )
+    for ( const [ key, layout ] of Object.entries( templates ) )
     {
 
         if ( family !== "All" && layout.family !== family )
@@ -224,7 +236,7 @@ function prepareGallery()
 {
     const families = new Set( [ "All" ] );
 
-    for ( const [ key, template ] of Object.entries( layouts ) )
+    for ( const [ key, template ] of Object.entries( templates ) )
     {
         byId( "preset" ).add( new Option( template.title, key ) );
         families.add( template.family );
@@ -239,12 +251,26 @@ function prepareGallery()
     }
 
     const dialog = byId( "library" );
-    byId( "browse" ).addEventListener( "click", () =>
+
+    function browse( family )
     {
         dialog.showModal();
-        showGallery( "All" );
+        showGallery( family );
         dialog.scrollTop = 0;
-    } );
+    }
+
+    // Follow shared gallery links even when this tab already has a draft open.
+    //
+    function followGalleryLink()
+    {
+
+        if ( [ "#templates", "#sites" ].includes( location.hash ) )
+        {
+            browse( location.hash === "#sites" ? "Sites" : "All" );
+        }
+    }
+
+    byId( "browse" ).addEventListener( "click", () => browse( "All" ) );
     byId( "close" ).addEventListener( "click", () => dialog.close() );
     dialog.addEventListener( "close", () =>
     {
@@ -252,6 +278,8 @@ function prepareGallery()
         byId( "gallery" ).replaceChildren();
     } );
     byId( "browse" ).disabled = false;
+    window.addEventListener( "hashchange", followGalleryLink );
+    followGalleryLink();
 }
 
 function fileURL()
@@ -279,11 +307,12 @@ function refresh()
         input.setCustomValidity( input.value && !input.value.trim() ? "Enter some text." : "" );
     }
 
-    const groups = byId( "sections" ).children;
+    const groups = Array.from( byId( "sections" ).children );
+    updatePages( groups );
 
-    for ( const [ i, group ] of Array.from( groups ).entries() )
+    for ( const [ i, group ] of groups.entries() )
     {
-        group.querySelector( "legend" ).textContent = "Section " + ( i + 1 );
+        group.querySelector( "legend" ).textContent = "Page " + ( i + 1 );
         group.querySelector( "[data-delete]" ).hidden = groups.length === 1;
         group.querySelector( "[data-move='-1']" ).disabled = i === 0;
         group.querySelector( "[data-move='1']" ).disabled = i === groups.length - 1;
@@ -294,6 +323,7 @@ function refresh()
         {
             row.querySelector( ".discard" ).hidden = items.length === 1;
             row.querySelector( "span" ).textContent = categoryNames[layout];
+            row.querySelector( "label" ).firstChild.nodeValue = layout === "team" ? "Name" : "Title";
             const category = row.querySelectorAll( "input" )[1];
             const reserved = layout === "index" && /^all$/i.test( category.value.trim() );
             category.setCustomValidity( reserved ? "All is reserved for the complete list." : "" );
@@ -303,9 +333,10 @@ function refresh()
     clearTimeout( timer );
     // Anchor the preview to the item being edited on a long page.
     //
-    const section = document.activeElement?.closest( ".section" );
-    const index = Array.from( groups ).indexOf( section );
-    const anchor = index < 0 ? "" : index === 0 ? "#catalogue" : "#part-" + ( index + 1 );
+    const section = document.activeElement?.closest( ".section, #contact-fields" );
+    const index = groups.indexOf( section );
+    const ids = pageIds( groups.map( group => ( { label: group.querySelector( ".short" ).value.trim() } ) ) );
+    const anchor = section?.id === "contact-fields" ? "#contact" : index < 0 ? "" : "#" + ids[index];
     timer = setTimeout( () => preview( anchor ), 120 );
 }
 
@@ -332,7 +363,7 @@ function save( event )
     setTimeout( () => URL.revokeObjectURL( a.href ), 30000 );
 }
 
-async function copyBlocks()
+async function copyBlocks( format )
 {
 
     if ( !form.reportValidity() )
@@ -341,19 +372,21 @@ async function copyBlocks()
         return;
     }
 
-    const output = wordpress( currentDesign() );
+    const design = currentDesign();
+    const bootstrap = format === "bootstrap";
+    const output = bootstrap ? bootstrapMarkup( original, design, byId( "fragment" ).selectedIndex ) : wordpress( design );
 
     try
     {
         await navigator.clipboard.writeText( output );
-        byId( "copied" ).textContent = "Copied. Paste into the WordPress code editor. Add your image in the Media Library.";
+        byId( "copied" ).textContent = bootstrap ? "Copied Bootstrap HTML." : "Copied. Paste into the WordPress code editor. Add your image in the Media Library.";
     }
     catch
     {
         byId( "manual" ).hidden = false;
         byId( "markup" ).value = output;
         byId( "markup" ).select();
-        byId( "copied" ).textContent = "Copy the selected blocks manually.";
+        byId( "copied" ).textContent = "Copy the selected text manually.";
     }
 
     byId( "copied" ).scrollIntoView( { block: "nearest" } );
@@ -455,14 +488,77 @@ function setPicture( row, src, alt = "" )
     }
 }
 
+// Jump straight to the matching fields and keep the preview on the same page.
+//
+function jumpToPage( index )
+{
+    const groups = byId( "sections" ).children;
+    const target = index === 0 ? byId( "headline" ) : index > groups.length ?
+        byId( "contactTitle" ) : groups[index - 1].querySelector( ".title" );
+    target.focus( { preventScroll: true } );
+    ( target.closest( "fieldset" ) || target ).scrollIntoView( { block: "start" } );
+    refresh();
+}
+
+function updatePages( groups )
+{
+    const labels = [ "Home", ...groups.map( group =>
+        group.querySelector( ".short" ).value.trim() || group.querySelector( ".title" ).value.trim() || "Untitled" ), "Contact" ];
+    const fragment = byId( "fragment" );
+    const previous = fragment.selectedIndex;
+    fragment.replaceChildren( ...labels.map( ( label, i ) => new Option( label, i ) ) );
+    fragment.selectedIndex = previous >= 0 && previous < labels.length ? previous : 0;
+    const jump = byId( "jump" );
+    jump.replaceChildren( new Option( "Choose page", "" ), ...labels.map( ( label, i ) => new Option( label, i ) ) );
+}
+
+function connectPages()
+{
+    const dialog = byId( "new" );
+    byId( "add-page" ).addEventListener( "click", () => dialog.showModal() );
+    byId( "cancel-page" ).addEventListener( "click", () => dialog.close() );
+    byId( "contact-jump" ).addEventListener( "click", () =>
+    {
+        dialog.close();
+        jumpToPage( byId( "sections" ).children.length + 1 );
+    } );
+    byId( "jump" ).addEventListener( "change", event =>
+    {
+
+        if ( event.target.value !== "" )
+        {
+            jumpToPage( Number( event.target.value ) );
+        }
+    } );
+
+    for ( const pattern of Object.values( pages ) )
+    {
+        const button = document.createElement( "button" );
+        button.type = "button";
+        button.textContent = pattern.label;
+        button.addEventListener( "click", () =>
+        {
+            dialog.close();
+            addSectionEditor( withPictures( pattern, pictures ) );
+            jumpToPage( byId( "sections" ).children.length );
+        } );
+        byId( "patterns" ).append( button );
+    }
+
+    byId( "separate" ).addEventListener( "click", offerPages );
+    byId( "done" ).addEventListener( "click", () => byId( "downloads" ).close() );
+    byId( "bootstrap" ).addEventListener( "click", () => copyBlocks( "bootstrap" ) );
+}
+
 function connect()
 {
+    connectPages();
     form.addEventListener( "submit", save );
     form.addEventListener( "invalid", () => document.body.classList.remove( "viewing" ), true );
     form.addEventListener( "input", event =>
     {
 
-        if ( event.target.type !== "file" )
+        if ( event.target.type !== "file" && ![ "jump", "fragment" ].includes( event.target.id ) )
         {
             refresh();
         }
@@ -472,8 +568,7 @@ function connect()
     {
         button.addEventListener( "click", () =>
         {
-            const target = button.dataset.jump === "sections"
-                ? byId( "sections" ).querySelector( ".title" ) : byId( button.dataset.jump );
+            const target = byId( button.dataset.jump );
             target.focus( { preventScroll: true } );
 
             if ( target.id === "preset" )
@@ -583,12 +678,23 @@ async function start()
     page.body.append( script );
     images.rocket = { image: await readImage( image ), small: "../assets/launch.webp", alt: page.querySelector( "img" ).alt };
     images.coast = { image: await readImage( coast ), small: "../assets/inlet.webp", alt: "A red cabin beside a forested inlet" };
+    images.press = { small: "../assets/press.webp" };
+    pictures.coast = images.coast.image;
+    pictures.rocket = images.rocket.image;
+
+    // Embed each local example picture once in memory. No requests are needed after editing begins.
+    //
+    await Promise.all( [ "press", "eve", "kai", "maya" ].map( async ( key, i ) =>
+    {
+        const path = i === 0 ? images.press.small : "../assets/portrait-" + i + ".webp";
+        pictures[key] = await readImage( await source( path, true ) );
+    } ) );
     original = page;
     prepareGallery();
     connect();
     const options = new URLSearchParams( location.search );
     const key = options.get( "template" );
-    changePreset( Object.hasOwn( layouts, key ) ? key : "portfolio" );
+    changePreset( Object.hasOwn( templates, key ) ? key : "portfolio" );
 
     if ( options.get( "mode" ) === "app" )
     {
@@ -596,12 +702,19 @@ async function start()
         refresh();
     }
 
-    if ( location.hash === "#templates" )
+    const target = options.get( "page" );
+    const position = Array.from( byId( "jump" ).options ).findIndex( option =>
+        option.textContent.toLowerCase() === target );
+
+    if ( position > 0 && !byId( "library" ).open )
     {
-        byId( "browse" ).click();
+        jumpToPage( position - 1 );
     }
 
-    byId( "save" ).disabled = byId( "copy" ).disabled = byId( "open" ).disabled = false;
+    for ( const id of [ "save", "copy", "open", "bootstrap", "separate" ] )
+    {
+        byId( id ).disabled = false;
+    }
 }
 
 start().catch( () =>

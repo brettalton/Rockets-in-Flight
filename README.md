@@ -1,16 +1,35 @@
 # RIF
 
-Design a responsive website in your browser. Pick a page, replace the sample
-content, arrange the sections and save one **index.html** file. Open it
-offline, put it on a static host or hand it to a developer. No account,
-package installation, build step or external fonts are needed.
+Design a responsive website in your browser. Start with a complete site or
+one of 18 single-page designs. Change the words, pictures and spacing. Save
+linked pages for a static website or keep the whole design in one HTML file.
+No account, package installation, build step or external fonts are needed.
 
-[Browse the 18 designs](https://responsive-starter.brettalton-web-tools-review.pages.dev/builder/#templates) ·
+[Browse all 21 designs](https://responsive-starter.brettalton-web-tools-review.pages.dev/builder/#templates) ·
 [Open the builder](https://responsive-starter.brettalton-web-tools-review.pages.dev/builder/) ·
 [Try individual components](https://responsive-starter.brettalton-web-tools-review.pages.dev/components/) ·
 [Copy a layout](https://responsive-starter.brettalton-web-tools-review.pages.dev/#layouts)
 
-## Start with the job you need to do
+## Start with a complete site
+
+| Explore the site | Try the pages | Customise a copy |
+| --- | --- | --- |
+| [Print studio](https://responsive-starter.brettalton-web-tools-review.pages.dev/sites/studio/) | [About](https://responsive-starter.brettalton-web-tools-review.pages.dev/sites/studio/about), [Team](https://responsive-starter.brettalton-web-tools-review.pages.dev/sites/studio/team), [Work](https://responsive-starter.brettalton-web-tools-review.pages.dev/sites/studio/work) and [Contact](https://responsive-starter.brettalton-web-tools-review.pages.dev/sites/studio/contact) | [Edit the team](https://responsive-starter.brettalton-web-tools-review.pages.dev/builder/?template=studio&page=team) |
+| [Design practice](https://responsive-starter.brettalton-web-tools-review.pages.dev/sites/practice/) | Services, Team, Pricing, Careers and Contact | [Edit pricing](https://responsive-starter.brettalton-web-tools-review.pages.dev/builder/?template=practice&page=pricing) |
+| [Coastal retreat](https://responsive-starter.brettalton-web-tools-review.pages.dev/sites/lodge/) | About, Rates, Visit and Contact | [Edit the visit guide](https://responsive-starter.brettalton-web-tools-review.pages.dev/builder/?template=lodge&page=visit) |
+
+Try changing the first person’s name and role on **Team**. Replace a portrait,
+then use **Preview** to see how the three profiles stack on a phone. In
+**Pages → Edit a page**, choose **Contact** and enter your email, phone,
+address, map link and opening hours. Blank optional details disappear. The
+sample people, organisations and contact details are fictional. Replace them
+before publishing.
+
+**Add page** works in any design. Choose About, Team, Work, Services,
+Pricing, Careers, Visit or Events. Home and Contact are already included.
+The menu follows the page order.
+
+## Start with a single page
 
 | Start here | What is already laid out |
 | --- | --- |
@@ -30,12 +49,12 @@ a community group, a podcast, a resource directory, a guide and release notes.
    and layout. Compact, regular and spacious settings adjust the margins,
    gaps between sections and padding inside items together. Try an image
    on either side, a banner, a centred introduction or text alone.
-2. **Content** takes you to the words, email address, accent and main image.
+2. **Content** takes you to the words, accent and main image.
    Use a web-ready JPEG, PNG or WebP up to 5 MB per picture. Describe images
    that convey information. Leave the description blank for decoration.
-3. **Sections** lets you add, move or remove groups. The menu follows their
-   order. Change a section between cards, a filterable list, prices, steps,
-   a menu, a timeline, editorial columns and quotations. Each item can have
+3. **Pages** lets you add, move or remove pages. Pick team profiles, an
+   illustrated story, cards, a filterable list, prices, steps, a menu,
+   a timeline, editorial columns or quotations. Each item can have
    a description, picture and web link. Use at least two distinct, nonempty
    category names to show filters.
 4. **Preview** on a phone switches from editing to your page. Try 320, 390,
@@ -45,30 +64,37 @@ a community group, a podcast, a resource directory, a guide and release notes.
    **Open HTML** restores a page saved by this builder as a separate editable
    copy. Switching templates keeps different drafts while the tab stays open.
    Save before you reload or close it.
+6. **Export → Save separate pages** creates one HTML file per page. Choose
+   an empty folder in browsers that offer **Save all**, or download each
+   file to the same folder. Keep the filenames unchanged. Open **index.html**
+   to try the links. Save the editable single file in a different folder,
+   since both versions use **index.html**. Open HTML needs the single file.
 
 Your text and images are processed in this tab. The HTML contains the contact
 address and the original pictures, including their metadata. Remove private
 details before sharing. Opening a saved design restores the supported settings
 and content. Keep a separate copy of any manual code changes.
 
-## One page or a single-page JavaScript app
+## Scrolling page, single-page app or separate files
 
 Leave **Navigation** on **One scrolling page** for a continuous site.
 Choose **Single-page app with views** to open a section at a time.
 For example, save the product overview and follow **Plans**. The address
 ends in `#part-3`. Bookmark it, use Back or Forward, or reload it directly.
-The first section uses `#catalogue`. Later links follow the section order,
-so check any shared addresses after you rearrange sections.
+Give a page a short **Menu label** such as Team for an address like
+`#team` in the app or `team.html` in a folder. Duplicate labels get a
+number. Without a label, the first section uses `#catalogue` and later
+links follow the section order. Check shared addresses after rearranging.
 
-Both versions are plain HTML and CSS with optional JavaScript. Without
-scripting, all sections and links remain in the document. A contact link
-opens the visitor's email app. The sample prices and buttons do not take
-payments or handle bookings.
+All versions use HTML, CSS and optional JavaScript. Without scripting,
+the app shows every section together and separate pages still link to each
+other. Email and phone links open the visitor’s apps. There is no form
+backend, payment processing or booking service.
 
 ## Hand off to a developer
 
-The download is an editable HTML document. For separate source files, start
-from [the example page](builder/page.html), [rif.css](starter/rif.css) and
+The download is an editable HTML document. For separate source files, open
+[the 16 linked examples](sites/), [rif.css](starter/rif.css) and
 [rif.js](starter/rif.js). Keep their relative paths or adjust the links.
 The page builder itself is separate. A site can use just the stylesheet or
 bring its own JavaScript, router, data or CMS.
@@ -80,6 +106,11 @@ bring its own JavaScript, router, data or CMS.
 - Use `data-space="open"`, `data-measure="narrow"` or `data-face="serif"` on
   the same root. The CSS variables `--gutter`, `--gap`, `--inset` and
   `--measure` control outer margins, section gaps, inner padding and line width.
+- For Bootstrap 5, choose a page under **Export → Section for Bootstrap 5**
+  and select **Copy Bootstrap HTML**. Paste it into a project that loads
+  Bootstrap CSS. A Team section uses a responsive row of profiles, including
+  embedded photos. The host controls the typography and colours. RIF itself
+  loads no Bootstrap code.
 - For WordPress, **Export → Copy WordPress blocks** gives you editable
   headings, paragraphs, links and contact details. Paste into a blank page
   in the code editor and return to the visual editor. Add images from the
@@ -195,12 +226,13 @@ npm ci --ignore-scripts
 npm test
 ```
 
-The checks exercise the gallery on a phone, all 18 exports with scripting
-disabled, menu and filter controls, editing, downloads, image restoration,
-app navigation, block copying and isolated layouts in a host page.
-The browser tests use local files and intercepted requests.
+The checks exercise all 21 designs, every linked example, responsive menus,
+editing, downloads, image restoration, app navigation and copying sections.
+They use local files and intercepted requests. After changing the example
+content or markup, run `npm run examples` and review the changes in
+`sites/`. The tests verify that the checked-in pages match the builder.
 
 ## Licence
 
-[GNU GPLv3](COPYING). The sample rocket illustration and coastal image
+[GNU GPLv3](COPYING). The sample illustrations, workshop scene and portraits
 were generated with AI. The starter uses system fonts.

@@ -167,6 +167,8 @@ async function openBuilder( t )
     const errors = [];
     const paths = new Set( [
         "builder/index.html", "builder/builder.js", "builder/builder.css", "builder/page.html",
+        "builder/sites.js", "builder/export.js", "assets/press.webp",
+        "assets/portrait-1.webp", "assets/portrait-2.webp", "assets/portrait-3.webp",
         "builder/library.js", "builder/compose.js", "builder/restore.js", "assets/inlet.webp",
         "starter/rif.css", "starter/rif.js", "assets/launch.webp", "assets/mark.svg"
     ] );
@@ -234,6 +236,9 @@ test( "WordPress fallback preserves edits, escapes markup and omits local image 
     await page.selectOption( "#preset", "services" );
     await page.fill( "#name", "Fine & <Co>" );
     await page.fill( "#email", "hello+work@example.com" );
+    await page.fill( "#contactTitle", "Visit us" );
+    await page.fill( "#directions", "https://example.com/?a=1&b=2" );
+    await page.fill( "#phone", "+1 604 555 0100" );
     await page.click( ".add" );
     const row = page.locator( ".item" ).last();
     await row.locator( "input" ).first().fill( "Book covers" );
@@ -244,6 +249,9 @@ test( "WordPress fallback preserves edits, escapes markup and omits local image 
     assert.match( blocks, /Book covers/ );
     assert.match( blocks, /Fine &amp; &lt;Co&gt;/ );
     assert.match( blocks, /mailto:hello%2Bwork@example.com/ );
+    assert.match( blocks, /Visit us/ );
+    assert.ok( blocks.includes( 'href="https://example.com/?a=1&amp;b=2"' ) );
+    assert.ok( blocks.includes( 'href="tel:+16045550100"' ) );
     assert.doesNotMatch( blocks, /(?:<script|data:image)/ );
 } );
 
@@ -292,7 +300,7 @@ test( "the gallery filters real designs on a phone and each template exports a u
     await page.setViewportSize( { width: 320, height: 670 } );
     await page.tap( "#browse" );
     const gallery = page.locator( "#gallery" );
-    assert.equal( await gallery.locator( "button" ).count(), 18 );
+    assert.equal( await gallery.locator( "button" ).count(), 21 );
     assert.ok( await page.locator( "#library" ).evaluate( el => el.clientWidth >= el.scrollWidth ) );
     await page.getByRole( "button", { name: "Business" } ).tap();
     assert.equal( await gallery.locator( "button" ).count(), 4 );
@@ -444,4 +452,161 @@ test( "custom content wraps in every arrangement and a script-free app still sho
         return ids.length === new Set( ids ).size && Array.from( document.querySelectorAll( "nav a" ) )
             .every( link => document.getElementById( link.hash.slice( 1 ) ) );
     } ) );
+} );
+
+// Every public example must work as an ordinary folder, even in a script-free browser.
+//
+test( "the homepage links to all 16 pages with working menus, pictures and current-page labels", async t =>
+{
+    const page = await openSite( t, false );
+    const links = await page.locator( "#sites a[href^='sites/']" ).evaluateAll( nodes => nodes.map( a => a.href ) );
+    assert.equal( new Set( links ).size, 16 );
+
+    for ( const url of links )
+    {
+        await page.goto( url );
+        const nav = page.locator( "#links a" );
+        const neighbours = links.filter( link => link.startsWith( new URL( ".", url ).href ) );
+        assert.deepEqual( await nav.evaluateAll( nodes => nodes.map( a => a.href ) ), neighbours );
+        assert.equal( await page.locator( "nav [aria-current=page]" ).evaluate( a => a.href ), url );
+        assert.equal( await page.locator( "h1" ).count(), 1 );
+        assert.equal( await page.locator( "main > section" ).count(), 1 );
+
+        for ( const width of [ 320, 390, 560, 768, 1440 ] )
+        {
+            await page.setViewportSize( { width, height: 845 } );
+            assert.equal( await page.evaluate( () => document.documentElement.scrollWidth ), width, url );
+        }
+
+        for ( const image of await page.locator( "img" ).all() )
+        {
+            await image.scrollIntoViewIfNeeded();
+            await image.evaluate( el => el.decode() );
+        }
+    }
+} );
+
+// Exercise the actual Blob links. No native save prompt is needed in CI.
+//
+async function pageDownloads( page )
+{
+    await page.tap( "#separate" );
+
+    return page.locator( "#files a" ).evaluateAll( links => Promise.all( links.map( async link =>
+    {
+        const response = await fetch( link.href );
+        const html = await response.text();
+        const doc = new DOMParser().parseFromString( html, "text/html" );
+
+        return {
+            filename: link.download,
+            current: doc.querySelector( "nav [aria-current]" ).getAttribute( "href" ),
+            menu: Array.from( doc.querySelectorAll( "nav a" ), a => a.getAttribute( "href" ) ),
+            headings: doc.querySelectorAll( "h1" ).length,
+            views: doc.querySelectorAll( "main > section" ).length,
+            resources: doc.querySelectorAll( 'link[rel=stylesheet], script[src], img:not([src^="data:"])' ).length,
+            text: doc.querySelector( "main" ).textContent,
+            actions: Array.from( doc.querySelectorAll( "main a" ), a => a.getAttribute( "href" ) )
+        };
+    } ) ) );
+}
+
+test( "team edits, contacts and map links survive a round trip and independent page exports", async t =>
+{
+    const page = await openBuilder( t );
+    await page.selectOption( "#preset", "studio" );
+    await page.tap( "[data-jump=jump]" );
+    await page.selectOption( "#jump", "2" );
+    assert.equal( await page.inputValue( ".title:focus" ), "Our team" );
+    await page.locator( ".title:focus" ).fill( "Our people" );
+    await page.selectOption( "#jump", "4" );
+    assert.ok( await page.locator( "#contactTitle:focus" ).count() );
+    await page.fill( "#phone", "+1 (555) 010-0123" );
+    await page.fill( "#location", "" );
+    const map = "https://example.com/visit";
+    await page.fill( "#directions", map );
+    const html = await savePage( page );
+    await page.setInputFiles( "#saved", { name: "studio.html", mimeType: "text/html", buffer: Buffer.from( html ) } );
+    await page.getByText( /Opened a new copy/ ).waitFor();
+    assert.equal( await page.inputValue( "#location" ), "" );
+    assert.equal( await page.inputValue( "#directions" ), map );
+    assert.ok( await savePage( page ) === html );
+
+    const files = await pageDownloads( page );
+    const names = [ "index.html", "about.html", "team.html", "work.html", "contact.html" ];
+    assert.deepEqual( files.map( file => file.filename ), names );
+
+    for ( const file of files )
+    {
+        assert.equal( file.current, file.filename );
+        assert.deepEqual( file.menu, names );
+        assert.equal( file.headings, 1 );
+        assert.equal( file.views, 1 );
+        assert.equal( file.resources, 0 );
+    }
+
+    assert.match( files[2].text, /Our people/ );
+    assert.ok( files[4].actions.includes( "tel:+15550100123" ) );
+    assert.ok( files[4].actions.includes( map ) );
+    assert.ok( files[4].actions.includes( "mailto:hello@example.com" ) );
+} );
+
+test( "add pages to a single design, resolve duplicate labels and copy Bootstrap markup", async t =>
+{
+    const page = await openBuilder( t );
+    await page.evaluate( () => location.hash = "sites" );
+    await page.locator( "#gallery button" ).first().waitFor();
+    assert.equal( await page.locator( "#gallery button" ).count(), 3 );
+    await page.tap( "#close" );
+    await page.evaluate( () => Object.defineProperty( navigator, "clipboard", { value: undefined } ) );
+
+    for ( const name of [ "Team", "About", "Team" ] )
+    {
+        await page.tap( "#add-page" );
+        await page.locator( "#patterns" ).getByRole( "button", { name } ).tap();
+    }
+
+    await page.selectOption( "#fragment", "2" );
+    await page.tap( "#bootstrap" );
+    const markup = await page.inputValue( "#markup" );
+    assert.match( markup, /class="row row-cols-1 row-cols-md-3 g-4"/ );
+    assert.equal( markup.match( /<article class="col">/g ).length, 3 );
+    assert.match( markup, /Eve Turner/ );
+    assert.doesNotMatch( markup, /<script|<link |Where we started/ );
+    const files = await pageDownloads( page );
+    assert.deepEqual( files.map( file => file.filename ).slice( -4 ), [ "team.html", "about.html", "team-2.html", "contact.html" ] );
+} );
+
+test( "folder export refuses existing files and writes the full set to an empty folder", async t =>
+{
+    const page = await openBuilder( t );
+    await page.selectOption( "#preset", "lodge" );
+
+    // Emulate the browser's folder handle without touching a real user directory.
+    //
+    await page.evaluate( () =>
+    {
+        window.savedFiles = { "existing.html": "untouched" };
+        window.showDirectoryPicker = async () => ( {
+            keys: () => Object.keys( window.savedFiles ),
+            getFileHandle: async name => ( {
+                createWritable: async () => ( {
+                    write: async html => window.savedFiles[name] = html,
+                    close: async () => {}
+                } )
+            } )
+        } );
+    } );
+    await page.tap( "#separate" );
+    await page.tap( "#folder" );
+    await page.getByText( /Choose an empty folder/ ).waitFor();
+    assert.deepEqual( await page.evaluate( () => window.savedFiles ), { "existing.html": "untouched" } );
+    await page.evaluate( () => window.savedFiles = {} );
+    await page.tap( "#folder" );
+    await page.getByText( /Saved 5 pages/ ).waitFor();
+    const names = await page.evaluate( () => Object.keys( window.savedFiles ) );
+    assert.deepEqual( names, [ "index.html", "about.html", "rates.html", "visit.html", "contact.html" ] );
+    await page.tap( "#done" );
+    await page.waitForSelector( "#files a", { state: "detached" } );
+    assert.equal( await page.locator( "#files a" ).count(), 0 );
 } );

@@ -41,7 +41,6 @@ function makeItem( page, [ title, caption, description, href, alt, src ] )
         item.append( image );
     }
 
-
     const address = webLink( href );
 
     if ( address )
@@ -69,18 +68,113 @@ function makeItem( page, [ title, caption, description, href, alt, src ] )
     return item;
 }
 
-function addSection( page, sample, link, section, index )
+// Keep existing fragment links valid. Short menu names also give new pages readable URLs.
+//
+function pageIds( sections )
+{
+    const used = new Set( [ "home", "main", "index", "brand", "links", "contact" ] );
+
+    return sections.map( ( section, i ) =>
+    {
+        const name = ( section.label || "" ).toLowerCase().replace( /[^a-z0-9]+/g, "-" ).replace( /^-|-$/g, "" );
+        const base = name || ( i ? "part-" + ( i + 1 ) : "catalogue" );
+        let id = base;
+        let suffix = 2;
+
+        while ( used.has( id ) || used.has( "heading-" + id ) )
+        {
+            id = base + "-" + suffix++;
+        }
+
+        used.add( id );
+        used.add( "heading-" + id );
+
+        return id;
+    } );
+}
+
+function addContact( page, design )
+{
+    const contact = page.querySelector( "#contact" );
+    contact.querySelector( "h2" ).textContent = design.contactTitle || "Contact";
+    const mail = contact.querySelector( "a" );
+    mail.href = contactURL( design.email );
+    mail.textContent = design.email;
+
+    if ( !design.invitation && !design.phone && !design.location && !design.hours && !design.directions )
+    {
+
+        return;
+    }
+
+    contact.className = "details";
+    const intro = page.createElement( "p" );
+    intro.textContent = design.invitation || "";
+    const list = page.createElement( "dl" );
+
+    function pair( label, field, value, destination )
+    {
+
+        if ( !value )
+        {
+
+            return;
+        }
+
+        const term = page.createElement( "dt" );
+        const detail = page.createElement( "dd" );
+        term.textContent = label;
+        detail.dataset.field = field;
+        const content = destination ? page.createElement( "a" ) : page.createElement( "span" );
+
+        if ( destination )
+        {
+            content.href = destination;
+        }
+
+        content.textContent = value;
+        detail.append( content );
+        list.append( term, detail );
+    }
+
+    const phone = ( design.phone || "" ).replace( /[^+0-9]/g, "" );
+    const map = webLink( design.directions );
+    pair( "Email", "email", design.email, mail.href );
+    pair( "Location", "location", design.location, map );
+
+    if ( !design.location && map )
+    {
+        pair( "Map", "directions", "Directions", map );
+    }
+
+    pair( "Hours", "hours", design.hours );
+    pair( "Telephone", "phone", design.phone, phone ? "tel:" + phone : "" );
+    mail.className = "button";
+    mail.textContent = "Write an email";
+    mail.before( intro, list );
+}
+
+function addSection( page, sample, link, section, id )
 {
     const block = sample.cloneNode( true );
     const title = block.querySelector( "h2" );
     const nav = link.cloneNode();
     const list = block.querySelector( "ul" );
-    block.id = index === 0 ? "catalogue" : "part-" + ( index + 1 );
+    block.id = id;
+    block.dataset.label = section.label || "";
+
+    if ( section.summary )
+    {
+        const summary = page.createElement( "p" );
+        summary.textContent = section.summary;
+        list.before( summary );
+    }
+
     block.dataset.layout = section.layout;
     title.id = "heading-" + block.id;
     title.textContent = section.heading;
     block.setAttribute( "aria-labelledby", title.id );
-    nav.textContent = section.heading;
+    nav.textContent = section.label || section.heading;
     nav.href = "#" + block.id;
     link.before( nav );
     list.replaceChildren();
@@ -100,7 +194,7 @@ function addSection( page, sample, link, section, index )
 
 // Treat entered content as text, never as HTML or an inline script.
 //
-function pageHTML( original, design )
+function composePage( original, design )
 {
     const page = original.cloneNode( true );
     const select = selector => page.querySelector( selector );
@@ -109,10 +203,12 @@ function pageHTML( original, design )
     select( "h1" ).textContent = design.headline;
     select( ".lead p" ).textContent = design.intro;
     select( "meta[name=description]" ).content = design.intro;
+    const sections = [ design, ...design.extra ];
+    const ids = pageIds( sections );
     select( ".button" ).textContent = design.heading + " →";
+    select( ".button" ).href = "#" + ids[0];
     page.body.dataset.rifTemplate = design.key;
-    select( "#contact a" ).href = contactURL( design.email );
-    select( "#contact a" ).textContent = design.email;
+    addContact( page, design );
     page.body.style.setProperty( "--accent", design.accent );
     page.body.dataset.face = design.face;
     page.body.dataset.space = design.space;
@@ -134,11 +230,17 @@ function pageHTML( original, design )
 
     const sample = select( "#catalogue" );
     const link = select( "nav a" );
-    [ design, ...design.extra ].forEach( ( section, index ) => addSection( page, sample, link, section, index ) );
+    sections.forEach( ( section, index ) => addSection( page, sample, link, section, ids[index] ) );
     sample.remove();
     link.remove();
 
-    return "<!doctype html>\n" + page.documentElement.outerHTML;
+    return page;
+}
+
+function pageHTML( original, design )
+{
+
+    return "<!doctype html>\n" + composePage( original, design ).documentElement.outerHTML;
 }
 
 // Standard editable text blocks also work when a host supplies its own styles.
@@ -160,6 +262,11 @@ function wordpress( design )
     {
         blocks.push( heading( section.heading ) );
 
+        if ( section.summary )
+        {
+            blocks.push( paragraph( encode( section.summary ) ) );
+        }
+
         for ( const [ title, caption, description, href ] of section.items )
         {
             const anchor = document.createElement( "a" );
@@ -172,6 +279,27 @@ function wordpress( design )
             {
                 blocks.push( paragraph( encode( description ) ) );
             }
+        }
+    }
+
+    blocks.push( heading( design.contactTitle || "Contact" ) );
+    const map = webLink( design.directions );
+    const phone = ( design.phone || "" ).replace( /[^+0-9]/g, "" );
+
+    // Serialize links through the browser so punctuation in URLs stays inside the attribute.
+    //
+    for ( const [ value, href ] of [
+        [ design.invitation ], [ design.location || ( map ? "Directions" : "" ), map ],
+        [ design.hours ], [ design.phone, phone ? "tel:" + phone : "" ]
+    ] )
+    {
+
+        if ( value )
+        {
+            const link = document.createElement( "a" );
+            link.textContent = value;
+            link.href = href || "";
+            blocks.push( paragraph( href ? link.outerHTML : encode( value ) ) );
         }
     }
 

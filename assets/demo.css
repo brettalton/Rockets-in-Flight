@@ -162,6 +162,77 @@
     font-size: clamp(2.25rem, 3.65vw, 3.5rem);
 }
 
+/* Each photograph opens the home page. Text links take visitors straight to the inner pages. */
+.demo #sites > p
+{
+    margin-block: 0.75em 1.5em;
+    max-width: 60ch;
+}
+
+.showcase
+{
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--gap);
+}
+
+.showcase article
+{
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    align-items: start;
+    font-size: clamp(1rem, 1.4vw, 1.25rem);
+}
+
+.showcase article > a:first-child
+{
+    width: 100%;
+    text-decoration: none;
+}
+
+.showcase :is(a > img, .portraits)
+{
+    display: flex;
+    aspect-ratio: 1.65;
+    object-fit: cover;
+    width: 100%;
+}
+
+.showcase .portraits img
+{
+    width: calc(100% / 3);
+    object-fit: cover;
+}
+
+.showcase h3
+{
+    margin-top: 0.5em;
+    font-size: clamp(1.75rem, 2.25vw, 2.5rem);
+    line-height: 1.1;
+}
+
+.showcase p a, .showcase article > a:last-child
+{
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+}
+
+.showcase article > a:last-child
+{
+    margin-top: auto;
+    font-weight: bold;
+}
+
+@media (max-width: 48rem)
+{
+    .showcase
+    {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
 .start, .choices
 {
     display: grid;

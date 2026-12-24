@@ -8,7 +8,7 @@ function restoreDesign( html )
     template.innerHTML = html.replace( "<body ", "<div data-page " ).replace( "</body>", "</div>" );
     const body = template.content.querySelector( "[data-page][data-rif-template]" );
 
-    if ( !body || !Object.hasOwn( layouts, body.dataset.rifTemplate ) )
+    if ( !body || !Object.hasOwn( templates, body.dataset.rifTemplate ) )
     {
         throw new Error( "Unrecognised page." );
     }
@@ -59,6 +59,8 @@ function restoreDesign( html )
         }
 
         return {
+            label: block.dataset.label || "",
+            summary: block.querySelector( ":scope > p" )?.textContent || "",
             heading: block.querySelector( "h2" ).textContent,
             layout: choice( byId( "section" ).content.querySelector( ".layout" ), block.dataset.layout ),
             items
@@ -81,6 +83,12 @@ function restoreDesign( html )
         headline: body.querySelector( "h1" ).textContent,
         intro: body.querySelector( ".lead p" ).textContent,
         email: body.querySelector( "#contact a" ).textContent,
+        contactTitle: body.querySelector( "#contact h2" ).textContent,
+        invitation: body.querySelector( "#contact p" )?.textContent,
+        location: body.querySelector( "#contact [data-field=location]" )?.textContent,
+        directions: webLink( body.querySelector( "#contact :is([data-field=location], [data-field=directions]) a" )?.getAttribute( "href" ) ),
+        hours: body.querySelector( "#contact [data-field=hours]" )?.textContent,
+        phone: body.querySelector( "#contact [data-field=phone]" )?.textContent,
         hero: choice( byId( "hero" ), body.querySelector( ".lead" ).dataset.hero ),
         mode: choice( byId( "mode" ), body.dataset.mode ),
         measure: choice( byId( "measure" ), body.dataset.measure ),

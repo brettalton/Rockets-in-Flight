@@ -2,7 +2,8 @@
     "name": "rockets-in-flight",
     "private": true,
     "scripts": {
-        "test": "node --test --test-reporter=tap tests/*.test.mjs"
+        "examples": "node scripts/examples.mjs",
+        "test": "node scripts/examples.mjs --check && node --test --test-reporter=tap tests/*.test.mjs"
     },
     "devDependencies": {
         "playwright-core": "1.62.1"
