@@ -1,63 +1,104 @@
 # RIF
 
-Build a portfolio, a services page or a workshop schedule. Preview phone
-widths, save a self-contained HTML page or take editable content into
-WordPress. The generated page needs no build tools, framework or CDN.
+Design a responsive website in your browser. Pick a page, replace the sample
+content, arrange the sections and save one **index.html** file. Open it
+offline, put it on a static host or hand it to a developer. No account,
+package installation, build step or external fonts are needed.
 
-[Build a page](https://responsive-starter.brettalton-web-tools-review.pages.dev/builder/) ·
-[Try the components](https://responsive-starter.brettalton-web-tools-review.pages.dev/components/) ·
-[WordPress setup](https://responsive-starter.brettalton-web-tools-review.pages.dev/wordpress/) ·
+[Browse the 18 designs](https://responsive-starter.brettalton-web-tools-review.pages.dev/builder/#templates) ·
+[Open the builder](https://responsive-starter.brettalton-web-tools-review.pages.dev/builder/) ·
+[Try individual components](https://responsive-starter.brettalton-web-tools-review.pages.dev/components/) ·
 [Copy a layout](https://responsive-starter.brettalton-web-tools-review.pages.dev/#layouts)
 
-## Prototype a page for a phone
+## Start with the job you need to do
 
-1. Pick a template. Edit the name, headline, intro and contact address.
-   Scroll down to add, edit or remove items. The categories become filters.
-2. Pick an accent and replace or remove the sample illustration. Add an
-   image description if it carries meaning. Use a web-ready JPEG, PNG or
-   WebP up to 5 MB. Your chosen file is embedded as supplied, including
-   any metadata. Remove private metadata before sharing.
-3. Switch between 320, 390, 768 pixels and Fit. On a phone choose Preview
-   and Edit. Wider previews scroll horizontally within their frame.
-4. Select **Save HTML**. Open the resulting `index.html` offline or put it
-   on a static host. Text and image edits stay in the current tab until
-   you save. Reloading resets the builder. A contact link opens the
-   visitor's email app.
+| Start here | What is already laid out |
+| --- | --- |
+| [Illustration portfolio](https://responsive-starter.brettalton-web-tools-review.pages.dev/builder/?template=portfolio) | A headline and image, projects with category filters and a contact link. Add an image to each project. |
+| [Restaurant menu](https://responsive-starter.brettalton-web-tools-review.pages.dev/builder/?template=menu) | Lunch and drinks with prices, room for ingredients and compact spacing on a phone. |
+| [Event programme](https://responsive-starter.brettalton-web-tools-review.pages.dev/builder/?template=event) | A schedule with times, followed by directions and arrival information. |
+| [Journal](https://responsive-starter.brettalton-web-tools-review.pages.dev/builder/?template=journal) | Editorial headlines, columns, story summaries and a filterable reading list. |
+| [Product overview](https://responsive-starter.brettalton-web-tools-review.pages.dev/builder/?template=product&mode=app) | Feature cards, numbered instructions and a pricing comparison. Opens in app mode with a view for each section. |
 
-To run the builder locally, serve the repository root over HTTP so the
-browser can read the CSS, script and artwork. For example, with PHP installed
-run the following commands and visit `http://127.0.0.1:8080/builder/`.
+The gallery also includes photography, a case study, a personal profile,
+studio services, pricing plans, a holiday rental, a workshop, an invitation,
+a community group, a podcast, a resource directory, a guide and release notes.
+
+## Design, check and save
+
+1. **Design** opens the page settings. Choose a heading style, text width
+   and layout. Compact, regular and spacious settings adjust the margins,
+   gaps between sections and padding inside items together. Try an image
+   on either side, a banner, a centred introduction or text alone.
+2. **Content** takes you to the words, email address, accent and main image.
+   Use a web-ready JPEG, PNG or WebP up to 5 MB per picture. Describe images
+   that convey information. Leave the description blank for decoration.
+3. **Sections** lets you add, move or remove groups. The menu follows their
+   order. Change a section between cards, a filterable list, prices, steps,
+   a menu, a timeline, editorial columns and quotations. Each item can have
+   a description, picture and web link. Use at least two distinct, nonempty
+   category names to show filters.
+4. **Preview** on a phone switches from editing to your page. Try 320, 390,
+   768 pixels or Fit. Wide previews scroll inside the frame. Internal navigation
+   works here. Test external links and email in the saved file.
+5. **Save HTML** downloads the page with its styles, interactions and pictures.
+   **Open HTML** restores a page saved by this builder as a separate editable
+   copy. Switching templates keeps different drafts while the tab stays open.
+   Save before you reload or close it.
+
+Your text and images are processed in this tab. The HTML contains the contact
+address and the original pictures, including their metadata. Remove private
+details before sharing. Opening a saved design restores the supported settings
+and content. Keep a separate copy of any manual code changes.
+
+## One page or a single-page JavaScript app
+
+Leave **Navigation** on **One scrolling page** for a continuous site.
+Choose **Single-page app with views** to open a section at a time.
+For example, save the product overview and follow **Plans**. The address
+ends in `#part-3`. Bookmark it, use Back or Forward, or reload it directly.
+The first section uses `#catalogue`. Later links follow the section order,
+so check any shared addresses after you rearrange sections.
+
+Both versions are plain HTML and CSS with optional JavaScript. Without
+scripting, all sections and links remain in the document. A contact link
+opens the visitor's email app. The sample prices and buttons do not take
+payments or handle bookings.
+
+## Hand off to a developer
+
+The download is an editable HTML document. For separate source files, start
+from [the example page](builder/page.html), [rif.css](starter/rif.css) and
+[rif.js](starter/rif.js). Keep their relative paths or adjust the links.
+The page builder itself is separate. A site can use just the stylesheet or
+bring its own JavaScript, router, data or CMS.
+
+- Set `data-mode="app"` on `<body class="rif site">` to enable the small
+  fragment router. Use one site root with a `data-menu` header and named
+  sections directly inside `main`. A host with its own router can omit this
+  attribute and decide which sections to display.
+- Use `data-space="open"`, `data-measure="narrow"` or `data-face="serif"` on
+  the same root. The CSS variables `--gutter`, `--gap`, `--inset` and
+  `--measure` control outer margins, section gaps, inner padding and line width.
+- For WordPress, **Export → Copy WordPress blocks** gives you editable
+  headings, paragraphs, links and contact details. Paste into a blank page
+  in the code editor and return to the visual editor. Add images from the
+  Media Library. The host styles the blocks. For a custom design, use the
+  saved HTML and CSS as a reference when building the site.
+
+## Run the builder locally
+
+Serve the repository root with any static HTTP server so the browser can
+read the files it bundles. For example, with Python 3 installed, run
 
 ```sh
 git clone --branch responsive-starter https://github.com/brettalton/Rockets-in-Flight.git
 cd Rockets-in-Flight
-php -S 127.0.0.1:8080
+python3 -m http.server --bind 127.0.0.1 8080
 ```
 
-## Use WordPress
-
-**In an existing theme**, choose **Copy WordPress blocks**. Open a blank
-page, enter a title, switch to the code editor, paste and return to the
-visual editor. The headings, paragraphs and email link are core blocks.
-The theme controls typography, layout and colour. Add your image in the
-Media Library. The HTML filters and scripts stay out of the post.
-
-**For a new site**, copy [wordpress/rif](wordpress/rif) into
-`wp-content/themes/rif`. Activate RIF under Appearance → Themes. From a
-fresh local WordPress root with WP-CLI, the equivalent commands are
-
-```sh
-git clone --depth 1 --branch responsive-starter https://github.com/brettalton/Rockets-in-Flight.git ../rif-source &&
-mkdir wp-content/themes/rif &&
-cp -R ../rif-source/wordpress/rif/. wp-content/themes/rif/ &&
-wp theme activate rif
-```
-
-Search Patterns for **RIF**. Insert Portfolio, Services or Event schedule,
-edit the contact link and publish the page. Choose a homepage in
-Settings → Reading. Change the header, navigation, footer or colours once
-in the Site Editor. The theme includes article, archive, search, empty
-results and 404 views. It requires no plugins.
+Open [the local gallery](http://127.0.0.1:8080/builder/#templates).
+The pages you save work directly from disk.
 
 ## Reuse just the parts you need
 
@@ -154,17 +195,12 @@ npm ci --ignore-scripts
 npm test
 ```
 
-Tests open local files, run the starter with scripts disabled and exercise
-the layouts, phone preview, filters, fee calculation, offline HTML export
-and WordPress clipboard fallback. The builder tests serve local fixtures
-inside the browser without contacting an external site.
-
-For a WordPress integration check, activate the theme in a disposable site,
-insert each pattern and confirm it stays editable. Publish a page locally,
-then check the posts index, a single post, a category, search with and
-without matches and a missing page. See the [block theme handbook](https://developer.wordpress.org/themes/core-concepts/theme-structure/).
+The checks exercise the gallery on a phone, all 18 exports with scripting
+disabled, menu and filter controls, editing, downloads, image restoration,
+app navigation, block copying and isolated layouts in a host page.
+The browser tests use local files and intercepted requests.
 
 ## Licence
 
-[GNU GPLv3](COPYING). The demo uses an AI-generated rocket illustration.
-The starter uses only HTML and CSS.
+[GNU GPLv3](COPYING). The sample rocket illustration and coastal image
+were generated with AI. The starter uses system fonts.

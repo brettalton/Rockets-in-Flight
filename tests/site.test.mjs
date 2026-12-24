@@ -162,6 +162,7 @@ async function openBuilder( t )
     const errors = [];
     const paths = new Set( [
         "builder/index.html", "builder/builder.js", "builder/builder.css", "builder/page.html",
+        "builder/library.js", "builder/compose.js", "builder/restore.js", "assets/inlet.webp",
         "starter/rif.css", "starter/rif.js", "assets/launch.webp", "assets/mark.svg"
     ] );
     page.on( "pageerror", error => errors.push( error.message ) );
@@ -238,10 +239,10 @@ test( "WordPress fallback preserves edits, escapes markup and omits local image 
     await page.selectOption( "#preset", "services" );
     await page.fill( "#name", "Fine & <Co>" );
     await page.fill( "#email", "hello+work@example.com" );
-    await page.click( "#add" );
+    await page.click( ".add" );
     const row = page.locator( ".item" ).last();
     await row.locator( "input" ).first().fill( "Book covers" );
-    await row.locator( "input" ).last().fill( "Print" );
+    await row.locator( "input" ).nth( 1 ).fill( "Print" );
     await page.click( "#copy" );
     const blocks = await page.inputValue( "#markup" );
     assert.match( blocks, /<!-- wp:heading -->/ );
@@ -263,4 +264,191 @@ test( "the components keep controls independent and validate fee estimates", asy
     await page.getByRole( "button", { name: "Print", exact: true } ).click();
     assert.equal( await page.locator( "#list li:visible" ).count(), 2 );
     assert.doesNotMatch( await page.locator( "#list code" ).innerText(), /aria-pressed/ );
+} );
+
+// Capture the actual download so reopening tests use exactly what a visitor saves.
+//
+async function savePage( page )
+{
+    const waiting = page.waitForEvent( "download", { timeout: 5000 } );
+    await page.click( "#save" );
+    const file = await waiting;
+    assert.equal( file.suggestedFilename(), "index.html" );
+    const stream = await file.createReadStream();
+    const chunks = [];
+
+    for await ( const chunk of stream )
+    {
+        chunks.push( chunk );
+    }
+
+    return Buffer.concat( chunks ).toString();
+}
+
+test( "the gallery filters real designs on a phone and each template exports a usable page", async t =>
+{
+    const page = await openBuilder( t );
+    await page.setViewportSize( { width: 320, height: 670 } );
+    await page.tap( "#browse" );
+    const gallery = page.locator( "#gallery" );
+    assert.equal( await gallery.locator( "button" ).count(), 18 );
+    assert.ok( await page.locator( "#library" ).evaluate( el => el.clientWidth >= el.scrollWidth ) );
+    await page.getByRole( "button", { name: "Business" } ).tap();
+    assert.equal( await gallery.locator( "button" ).count(), 4 );
+    await gallery.getByRole( "button", { name: "Restaurant menu" } ).tap();
+    assert.equal( await page.inputValue( "#preset" ), "menu" );
+    assert.equal( await page.locator( ".section" ).count(), 2 );
+    const keys = await page.locator( "#preset option" ).evaluateAll( options => options.map( item => item.value ) );
+    const saved = await browser.newPage( { javaScriptEnabled: false } );
+    t.after( () => saved.close() );
+    await saved.context().setOffline( true );
+
+    for ( const key of keys )
+    {
+        await page.selectOption( "#preset", key );
+        assert.ok( await page.locator( "form" ).evaluate( form => form.checkValidity() ), key );
+        // Check the same export bytes without triggering a burst of browser downloads.
+        //
+        const html = await page.evaluate( async () =>
+        {
+            const url = fileURL();
+            const content = await ( await fetch( url ) ).text();
+            URL.revokeObjectURL( url );
+
+            return content;
+        } );
+        assert.doesNotMatch( html, /<script src|<link rel="stylesheet"|<img[^>]+src="(?!data:)/ );
+        await saved.setContent( html );
+        assert.equal( await saved.textContent( "h1" ), await page.inputValue( "#headline" ) );
+        assert.equal( await saved.locator( "main > section:visible" ).count(), 2 + await page.locator( ".section" ).count() );
+
+        for ( const width of [ 320, 768, 1440 ] )
+        {
+            await saved.setViewportSize( { width, height: 800 } );
+            assert.equal( await saved.evaluate( () => document.documentElement.scrollWidth ), width, key );
+        }
+    }
+} );
+
+test( "reorder sections and navigate an exported app with Back, Forward and direct links", async t =>
+{
+    const page = await openBuilder( t );
+    await page.selectOption( "#mode", "app" );
+    await page.selectOption( "#space", "open" );
+    await page.selectOption( "#measure", "narrow" );
+    await page.click( "#add-section" );
+    const second = page.locator( ".section" ).last();
+    await second.locator( ".title" ).fill( "Reviews" );
+    await second.locator( ".layout" ).selectOption( "quotes" );
+    await second.locator( "[data-move='-1']" ).click();
+    assert.equal( await page.locator( ".title" ).first().inputValue(), "Reviews" );
+    // Exercise the sandbox separately from normal navigation in the saved app.
+    //
+    await page.tap( "#show" );
+    const preview = page.frameLocator( "#view iframe" );
+    await preview.locator( "body[data-mode=app] #catalogue:visible" ).waitFor( { timeout: 4000 } );
+    await preview.locator( "[data-menu] button" ).tap();
+    await preview.locator( "nav a[href='#contact']" ).tap();
+    await preview.locator( "#contact:visible" ).waitFor( { timeout: 4000 } );
+    await page.tap( "#edit" );
+    assert.ok( await page.locator( "#settings" ).isVisible() );
+    const html = await savePage( page );
+    const app = await browser.newPage();
+    t.after( () => app.close() );
+    await app.route( "http://rif.test/site", route => route.fulfill( { contentType: "text/html", body: html } ) );
+    await app.goto( "http://rif.test/site#catalogue" );
+    assert.equal( await app.locator( "body[data-space=open][data-measure=narrow] main > section:visible" ).count(), 1 );
+    assert.equal( await app.locator( "h2:visible" ).textContent(), "Reviews" );
+    await app.locator( "nav a[href='#part-2']" ).click();
+    await app.locator( "#part-2:visible" ).waitFor();
+    assert.equal( await app.title(), "Selected work | North Studio" );
+    await app.goBack();
+    await app.locator( "#catalogue:visible" ).waitFor();
+    await app.goForward();
+    await app.locator( "#part-2:visible" ).waitFor();
+    assert.equal( await app.locator( "nav [aria-current]" ).textContent(), "Selected work" );
+    await app.locator( "nav a[href='#home']" ).click();
+    await app.locator( "h1:visible" ).waitFor();
+    await app.locator( ".lead a" ).click();
+    await app.locator( "#catalogue:visible" ).waitFor();
+    await page.locator( "[data-delete]" ).last().click();
+    assert.equal( await page.locator( ".section" ).count(), 1 );
+    assert.ok( await page.locator( "[data-delete]" ).isHidden() );
+} );
+
+test( "open a saved page as a new draft without activating imported code or remote assets", async t =>
+{
+    const page = await openBuilder( t );
+    await page.selectOption( "#preset", "product" );
+    await page.fill( "#name", "Field & <studio>" );
+    const row = page.locator( ".item" ).first();
+    await row.locator( "input[type=file]" ).setInputFiles( fileURLToPath( new URL( "assets/inlet.webp", home ) ) );
+    await row.locator( ".artwork label input" ).fill( "A waterfront cabin" );
+    await row.locator( "[type=url]" ).fill( "https://example.com/illustrations" );
+    await page.selectOption( "#mode", "app" );
+    const html = await savePage( page );
+    const open = content => page.setInputFiles( "#saved", {
+        name: "index.html", mimeType: "text/html", buffer: Buffer.from( content )
+    } );
+    await page.reload();
+    await page.waitForSelector( "#open:enabled" );
+    const canary = "https://example.invalid/unused";
+    const sent = [];
+    await page.route( canary, route =>
+    {
+        sent.push( route.request().url() );
+
+        return route.abort();
+    } );
+    await open( html.replace( "</body>", '<img src="' + canary + '"><script>window.unexpected = true;</script></body>' ) );
+    await page.getByText( /Opened a new copy/ ).waitFor( { timeout: 3000 } );
+    assert.equal( await page.inputValue( "#name" ), "Field & <studio>" );
+    assert.equal( await page.inputValue( "#mode" ), "app" );
+    assert.equal( await row.locator( ".artwork label input" ).inputValue(), "A waterfront cabin" );
+    assert.equal( await page.locator( ".section" ).count(), 3 );
+    assert.equal( await page.evaluate( () => window.unexpected ), undefined );
+    assert.deepEqual( sent, [] );
+    assert.ok( await savePage( page ) === html );
+    await open( "<html><body>Other file</body></html>" );
+    await page.getByText( /Your current page is unchanged/ ).waitFor( { timeout: 3000 } );
+    assert.equal( await page.inputValue( "#name" ), "Field & <studio>" );
+} );
+
+test( "custom content wraps in every arrangement and a script-free app still shows every section", async t =>
+{
+    const page = await openBuilder( t );
+    const word = "W".repeat( 60 );
+    await page.fill( "#name", word );
+    await page.fill( "#headline", word );
+    await page.selectOption( "#mode", "app" );
+    await page.selectOption( "#space", "open" );
+    await page.selectOption( "#hero", "cover" );
+    await page.locator( ".title" ).fill( word );
+    await page.locator( ".item input" ).first().fill( word );
+    const choices = await page.locator( ".layout option" ).evaluateAll( options => options.map( option => option.value ) );
+
+    // Assemble the arrangements into one document to catch conflicting styles and IDs.
+    //
+    for ( const layout of choices.slice( 1 ) )
+    {
+        await page.click( "#add-section" );
+        const group = page.locator( ".section" ).last();
+        await group.locator( ".layout" ).selectOption( layout );
+        await group.locator( ".title" ).fill( layout );
+        await group.locator( ".item input" ).first().fill( word );
+        await group.locator( ".item input" ).nth( 1 ).fill( word.slice( 0, 40 ) );
+    }
+
+    const plain = await browser.newPage( { javaScriptEnabled: false, viewport: { width: 320, height: 640 } } );
+    t.after( () => plain.close() );
+    await plain.setContent( await savePage( page ) );
+    assert.equal( await plain.locator( "main section:visible" ).count(), choices.length + 2 );
+    assert.equal( await plain.evaluate( () => document.documentElement.scrollWidth ), 320 );
+    assert.ok( await plain.evaluate( () =>
+    {
+        const ids = Array.from( document.querySelectorAll( "[id]" ), element => element.id );
+
+        return ids.length === new Set( ids ).size && Array.from( document.querySelectorAll( "nav a" ) )
+            .every( link => document.getElementById( link.hash.slice( 1 ) ) );
+    } ) );
 } );

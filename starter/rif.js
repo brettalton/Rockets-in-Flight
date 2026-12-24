@@ -113,6 +113,115 @@
         calculate();
     }
 
+    // A hash URL works on a basic static host and when opening the downloaded file.
+    //
+    // Keep all views in reading order for print and for visitors without JavaScript.
+    //
+    function enhanceViews( root )
+    {
+        const nav = root.querySelector( "[data-menu] nav" );
+        const views = Array.from( root.querySelectorAll( "main > section[id]" ) );
+        const title = document.title;
+
+        if ( !nav || !views.length )
+        {
+
+            return;
+        }
+
+        const home = document.createElement( "a" );
+        home.href = "#" + views[0].id;
+        home.textContent = "Home";
+        nav.prepend( home );
+
+        function show( hash, focus )
+        {
+            const current = views.find( view => "#" + view.id === hash ) || views[0];
+
+            for ( const view of views )
+            {
+                view.hidden = view !== current;
+            }
+
+            for ( const link of nav.querySelectorAll( "a" ) )
+            {
+                link.removeAttribute( "aria-current" );
+
+                if ( link.getAttribute( "href" ) === "#" + current.id )
+                {
+                    link.setAttribute( "aria-current", "page" );
+                }
+            }
+
+            const heading = current.querySelector( "h1, h2" );
+            document.title = current === views[0] || !heading ? title : heading.textContent + " | " + title;
+
+            if ( focus && heading )
+            {
+                heading.tabIndex = -1;
+                heading.focus( { preventScroll: true } );
+                window.scrollTo( 0, 0 );
+            }
+
+            root.querySelector( ".skip" )?.setAttribute( "href", "#" + current.id );
+        }
+
+        window.addEventListener( "hashchange", () => show( location.hash, true ) );
+        show( root.dataset.preview || location.hash, false );
+
+        return show;
+    }
+
+    // A sandboxed preview cannot reliably follow fragment URLs in every browser.
+    //
+    function previewLinks( root, show )
+    {
+        function visit( hash )
+        {
+
+            if ( show )
+            {
+                show( hash, true );
+            }
+
+            else
+            {
+                document.getElementById( hash.slice( 1 ) )?.scrollIntoView();
+            }
+        }
+
+        root.addEventListener( "click", event =>
+        {
+            const link = event.target.closest( "a" );
+
+            if ( link )
+            {
+                event.preventDefault();
+                const href = link.getAttribute( "href" );
+
+                if ( href.startsWith( "#" ) )
+                {
+                    visit( href );
+                }
+            }
+        } );
+
+        if ( root.dataset.preview && !show )
+        {
+            window.addEventListener( "load", () => visit( root.dataset.preview ) );
+        }
+    }
+
+    for ( const root of document.querySelectorAll( '.rif[data-mode="app"], .rif[data-preview]' ) )
+    {
+        const show = root.dataset.mode === "app" ? enhanceViews( root ) : null;
+
+        if ( root.hasAttribute( "data-preview" ) )
+        {
+            previewLinks( root, show );
+        }
+    }
+
     document.querySelectorAll( ".rif [data-estimate]" ).forEach( enhanceEstimate );
     document.querySelectorAll( ".rif [data-menu]" ).forEach( enhanceMenu );
     document.querySelectorAll( ".rif [data-catalogue]" ).forEach( enhanceList );

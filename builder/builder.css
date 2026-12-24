@@ -123,6 +123,7 @@ button, .guide, label, legend
 button, select, .swatches input
 {
     cursor: pointer;
+    touch-action: manipulation;
 }
 
 button
@@ -232,7 +233,7 @@ form p, form > a
     font-size: 0.9rem;
 }
 
-#status:empty
+#status:empty, #copied:empty, #restore:empty
 {
     display: none;
 }
@@ -343,7 +344,7 @@ iframe
         margin: 0;
     }
 
-    form > .row:first-child
+    form > .toolbar
     {
         position: sticky;
         z-index: 1;
@@ -390,4 +391,244 @@ iframe
     {
         gap: 0.25rem;
     }
+}
+
+/* Keep the controls in pairs until a label or the device needs a full line. */
+.options, #sections, .section
+{
+    display: grid;
+    gap: 0.75rem;
+    min-width: 0;
+}
+
+.options
+{
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    font-size: 0.9rem;
+}
+
+form, .section
+{
+    grid-template-columns: minmax(0, 1fr);
+}
+
+.options label, .item label
+{
+    min-width: 0;
+}
+
+.section
+{
+    padding-top: 0.6rem;
+    border-top: 2px solid;
+}
+
+.section legend
+{
+    padding-right: 0.5em;
+}
+
+.section .row
+{
+    font-size: 0.9em;
+}
+
+#browse
+{
+    color: #a42d0a;
+    gap: 0.65rem;
+}
+
+#browse::before
+{
+    content: "";
+    width: 0.42em;
+    height: 0.42em;
+    background: currentColor;
+    box-shadow: 0.54em 0, 0 0.54em, 0.54em 0.54em;
+    margin: 0 0.54em 0.54em 0;
+}
+
+body:has(dialog[open])
+{
+    overflow: hidden;
+}
+
+#library
+{
+    width: min(94vw, 80rem);
+    max-width: none;
+    max-height: 90dvh;
+    overscroll-behavior: contain;
+    background: var(--paper);
+    color: var(--ink);
+    padding: 0 var(--space) var(--space);
+    border: 2px solid;
+}
+
+#library::backdrop
+{
+    background: #10111599;
+}
+
+#library > .row:first-child
+{
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    background: var(--paper);
+    padding-block: 0.75rem;
+    border-bottom: 2px solid;
+}
+
+#library h2
+{
+    font-size: clamp(1.35rem, 4vw, 2.5rem);
+}
+
+#families
+{
+    justify-content: start;
+    padding-block: 0.85rem;
+    font-size: 0.9em;
+    gap: 0.4em;
+}
+
+/* Each thumbnail is the real page rendered inside a scaled desktop viewport. */
+#gallery
+{
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+    gap: 1rem;
+}
+
+#gallery > div
+{
+    position: relative;
+    min-width: 0;
+    border: 1.5px solid;
+    background: white;
+}
+
+#gallery > div > div
+{
+    overflow: hidden;
+    aspect-ratio: 900 / 570;
+}
+
+#gallery iframe
+{
+    pointer-events: none;
+    width: 900px;
+    height: 570px;
+    transform-origin: top left;
+}
+
+#gallery button
+{
+    border: none;
+    border-top: 1.5px solid;
+    border-radius: 0;
+    width: 100%;
+    padding: 0.65rem;
+    justify-content: space-between;
+    background: var(--paper);
+}
+
+#gallery button::before
+{
+    content: "";
+    position: absolute;
+    inset: 0;
+}
+
+#gallery button::after
+{
+    content: "→";
+}
+
+#gallery button:is(:hover, :focus-visible)
+{
+    background: var(--ink);
+    color: white;
+}
+
+@media (max-width: 23rem)
+{
+    #library
+    {
+        --space: 0.7rem;
+    }
+
+    #families
+    {
+        font-size: 0.825rem;
+    }
+}
+
+.toolbar
+{
+    position: sticky;
+    top: -0.2rem;
+    z-index: 1;
+    background: var(--paper);
+}
+
+.toolbar nav, .tools
+{
+    display: flex;
+    gap: 0.35rem;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    border-block-end: 1px solid;
+}
+
+.toolbar nav button
+{
+    padding: 0;
+    border: none;
+    font-size: 0.81rem;
+    text-underline-offset: 0.22rem;
+}
+
+.toolbar nav button:hover
+{
+    text-decoration: underline;
+    background: transparent;
+}
+
+.tools
+{
+    border: none;
+    font-size: 0.88rem;
+}
+
+.tools button
+{
+    flex: auto;
+    padding-inline: 0.45em;
+}
+
+.artwork img
+{
+    max-width: 100%;
+    max-height: 7rem;
+}
+
+.artwork .row
+{
+    margin-top: 0.5rem;
+}
+
+form
+{
+    scroll-padding-top: 7rem;
+}
+
+form > h2
+{
+    border-top: 2px solid;
+    padding-top: 1rem;
+    margin-bottom: 0;
 }

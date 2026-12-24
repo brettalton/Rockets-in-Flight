@@ -6,6 +6,9 @@
     <title>RIF | Page builder</title>
     <link rel="icon" href="../assets/mark.svg">
     <link rel="stylesheet" href="builder.css">
+    <script defer src="library.js"></script>
+    <script defer src="compose.js"></script>
+    <script defer src="restore.js"></script>
     <script defer src="builder.js"></script>
 </head>
 <body>
@@ -20,17 +23,66 @@
     <noscript>Use the <a href="page.html">editable portfolio file</a> or enable JavaScript for the builder.</noscript>
     <main>
         <form id="settings" autocomplete="off">
-            <div class="row">
-                <h2>Page settings</h2>
-                <button type="button" class="switch" id="show">Preview</button>
+            <div class="toolbar">
+                <div class="row">
+                    <h2>Page settings</h2>
+                    <button type="button" class="switch" id="show">Preview</button>
+                </div>
+                <nav aria-label="Jump to settings">
+                    <button type="button" data-jump="preset">Design</button>
+                    <button type="button" data-jump="name">Content</button>
+                    <button type="button" data-jump="sections">Sections</button>
+                    <button type="button" data-jump="copy">Export</button>
+                </nav>
             </div>
+            <div class="tools">
+                <button type="button" id="browse" disabled>Templates</button>
+                <button type="button" id="open" disabled>Open HTML</button>
+                <input type="file" id="saved" accept=".html,text/html" hidden>
+            </div>
+            <p id="restore" role="status"></p>
             <label>Template
-                <select id="preset">
-                    <option value="portfolio">Portfolio</option>
-                    <option value="services">Services</option>
-                    <option value="event">Event</option>
+                <select id="preset"></select>
+            </label>
+            <div class="options">
+                <label>Page layout
+                    <select id="hero">
+                        <option value="split">Image right</option>
+                        <option value="reverse">Image left</option>
+                        <option value="cover">Wide image</option>
+                        <option value="center">Centred</option>
+                        <option value="type">Text only</option>
+                    </select>
+                </label>
+                <label>Heading style
+                    <select id="face">
+                        <option value="display">Bold</option>
+                        <option value="serif">Editorial</option>
+                        <option value="clean">Modern</option>
+                    </select>
+                </label>
+                <label>Spacing
+                    <select id="space">
+                        <option value="tight">Compact</option>
+                        <option value="normal">Regular</option>
+                        <option value="open">Spacious</option>
+                    </select>
+                </label>
+                <label>Page width
+                    <select id="measure">
+                        <option value="narrow">Reading</option>
+                        <option value="normal">Standard</option>
+                        <option value="wide">Wide</option>
+                    </select>
+                </label>
+            </div>
+            <label>Navigation
+                <select id="mode">
+                    <option value="page">One scrolling page</option>
+                    <option value="app">Single-page app with views</option>
                 </select>
             </label>
+            <h2>Content</h2>
             <label>Name<input id="name" required maxlength="64" value="North Studio"></label>
             <label>Headline<input id="headline" required maxlength="120" value="Prints for wild places."></label>
             <label>Intro<textarea id="intro" required maxlength="420" rows="3">A small illustration studio making posters and maps for the outdoors.</textarea></label>
@@ -50,16 +102,18 @@
                 <input type="file" id="file" accept="image/jpeg,image/png,image/webp" hidden>
             </div>
             <label id="description" hidden>Image description<input id="alt" maxlength="250"></label>
-            <button id="copy" type="button" disabled>Copy WordPress blocks</button>
+            <p>JPEG, PNG or WebP up to 5 MB each. Pictures stay in this tab and the saved file.</p>
             <p id="status" role="status"></p>
-            <label id="manual" hidden>Copy this into the WordPress code editor<textarea id="markup" rows="5" readonly></textarea></label>
-            <fieldset id="entries">
-                <legend>Selected work</legend>
-                <div id="items"></div>
-                <button type="button" id="add">Add item</button>
-            </fieldset>
-            <p>Save HTML includes your image, styles and scripts in one file. WordPress uses editable text blocks with your theme’s styles. Add images in the Media Library.</p>
-            <a href="../wordpress/index.html">Install the RIF block theme</a>
+            <h2>Sections</h2>
+            <p>Each section becomes a navigation link. Add items and change their arrangement here.</p>
+            <div id="sections"></div>
+            <button id="add-section" type="button">Add section</button>
+            <h2>Use elsewhere</h2>
+            <p>Save HTML keeps the design, images and interactions together. Use Open HTML to edit your saved RIF page later.</p>
+            <button id="copy" type="button" disabled>Copy WordPress blocks</button>
+            <p>Paste into the WordPress code editor. Your theme styles the text. Add your picture through the Media Library.</p>
+            <p role="status" id="copied"></p>
+            <label id="manual" hidden>Copy these blocks<textarea id="markup" rows="5" readonly></textarea></label>
         </form>
         <section id="view" aria-labelledby="preview">
             <div class="row">
@@ -77,11 +131,55 @@
             </div>
         </section>
     </main>
+    <dialog id="library" aria-labelledby="collection-title">
+        <div class="row">
+            <h2 id="collection-title">Page templates</h2>
+            <button type="button" id="close">Close</button>
+        </div>
+        <div id="families" class="row" role="group" aria-label="Template collection"></div>
+        <div id="gallery"></div>
+    </dialog>
+    <template id="section">
+        <fieldset class="section">
+            <legend>Section</legend>
+            <div class="row">
+                <button type="button" data-move="-1">Up</button>
+                <button type="button" data-move="1">Down</button>
+                <button type="button" class="plain" data-delete>Remove section</button>
+            </div>
+            <label>Section title<input required maxlength="65" class="title"></label>
+            <label>Arrangement
+                <select class="layout">
+                    <option value="index">Filterable list</option>
+                    <option value="cards">Cards</option>
+                    <option value="prices">Pricing plans</option>
+                    <option value="steps">Numbered steps</option>
+                    <option value="menu">Menu with prices</option>
+                    <option value="timeline">Timeline</option>
+                    <option value="stories">Editorial columns</option>
+                    <option value="quotes">Quotations</option>
+                </select>
+            </label>
+            <div class="items"></div>
+            <button type="button" class="add">Add item</button>
+        </fieldset>
+    </template>
     <template id="item">
         <div class="item">
             <label>Title<input maxlength="100" required></label>
-            <label>Category<input maxlength="50" required></label>
-            <button type="button" class="plain">Remove item</button>
+            <label><span>Category</span><input maxlength="50"></label>
+            <label>Description<textarea maxlength="640" rows="2"></textarea></label>
+            <label>Link (optional)<input type="url" placeholder="https://" pattern="https?://.+" title="Use a complete http or https address"></label>
+            <div class="artwork">
+                <img hidden alt="">
+                <input type="file" accept="image/jpeg,image/png,image/webp" hidden>
+                <label hidden>Image description<input maxlength="250"></label>
+                <div class="row">
+                    <button type="button" class="pick">Add image</button>
+                    <button type="button" class="clear plain" hidden>Clear image</button>
+                </div>
+            </div>
+            <button type="button" class="plain discard">Remove item</button>
         </div>
     </template>
 </body>
