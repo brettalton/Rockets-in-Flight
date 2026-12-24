@@ -1,0 +1,370 @@
+/* The presentation layer stays out of the two-file starter. */
+.demo
+{
+    --gutter: max(1rem, 2.5vw);
+    --measure: 90rem;
+    --gap: clamp(1.5rem, 2.2vw, 2rem);
+    --ink: #0e1015;
+    --paper: #fbf7ee;
+    --orange: #e6420c;
+    --rule: clamp(2px, 0.23vw, 3px);
+    font: 400 clamp(1rem, 1.55vw, 1.5rem)/1.25 "Helvetica Neue", Arial, sans-serif;
+    letter-spacing: -0.025em;
+}
+
+.demo .band
+{
+    border-width: var(--rule);
+}
+
+.demo header
+{
+    padding-block: 0.5em;
+}
+
+.demo :where(h1, h2, .brand)
+{
+    font: 900 1em/1 "Arial Black", "Helvetica Neue", Arial, sans-serif;
+    letter-spacing: -0.045em;
+}
+
+.demo .brand
+{
+    display: inline-flex;
+    align-items: center;
+    font-size: clamp(2.25rem, 4.4vw, 4.25rem);
+    line-height: 0.85;
+    text-decoration: none;
+    letter-spacing: -0.055em;
+}
+
+.brand img
+{
+    width: 1.2em;
+    height: 0.73em;
+}
+
+.demo nav a, .actions a
+{
+    display: inline-flex;
+    gap: 0.26em;
+    align-items: center;
+    min-height: 44px;
+    text-decoration-thickness: 0.09em;
+    white-space: nowrap;
+}
+
+.demo nav a
+{
+    text-decoration: none;
+    font-weight: 650;
+    letter-spacing: -0.035em;
+}
+
+.demo a svg, .demo button svg
+{
+    width: 0.85em;
+    height: 0.85em;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.25;
+}
+
+.demo .hero
+{
+    position: relative;
+    isolation: isolate;
+    background: var(--paper);
+    padding: 4.2% 0 3.7%;
+}
+
+.hero img
+{
+    position: absolute;
+    z-index: -1;
+    width: 70%;
+    right: 0;
+    bottom: 2%;
+    mix-blend-mode: multiply;
+}
+
+.demo h1
+{
+    width: fit-content;
+    font-size: min(8.35vw, 7.95rem);
+    line-height: 0.97;
+    letter-spacing: -0.047em;
+    margin-inline-start: -0.045em;
+    text-wrap: nowrap;
+}
+
+.hero h1 span
+{
+    color: var(--orange);
+}
+
+.hero p
+{
+    margin-block: 0.95em;
+    font-size: min(2.05vw, 1.95rem);
+    line-height: 1.15;
+    max-width: 31%;
+    letter-spacing: -0.035em;
+}
+
+.actions
+{
+    display: flex;
+    align-items: center;
+    gap: 1.25em;
+    font-size: min(1.65vw, 1.56rem);
+    font-weight: 500;
+}
+
+.demo .primary
+{
+    padding: 0.45em 0.9em;
+    background: var(--ink);
+    color: white;
+    border-radius: 0.4em;
+    font-weight: bold;
+    text-decoration: none;
+}
+
+.demo .primary:hover
+{
+    background: var(--accent);
+    color: white;
+}
+
+.demo h2
+{
+    font-size: clamp(2.25rem, 3.65vw, 3.5rem);
+}
+
+.start, .questions, .choices
+{
+    display: grid;
+    gap: var(--gap);
+    grid-template-columns: 1fr 2.15fr;
+}
+
+.start
+{
+    align-items: center;
+}
+
+.start p
+{
+    max-width: 32ch;
+    margin-top: 0.4em;
+}
+
+.demo pre
+{
+    position: relative;
+    padding: 1em 3.35em 1em 1.3em;
+    border-radius: 0.65em;
+    background: var(--ink);
+    color: var(--paper);
+    font: clamp(0.875rem, 1.21vw, 1.15rem)/1.6 ui-monospace, Menlo, monospace;
+    white-space: pre-wrap;
+    letter-spacing: 0;
+    min-width: 0;
+}
+
+.demo pre button
+{
+    position: absolute;
+    right: 0.25rem;
+    top: 0.25rem;
+    width: 46px;
+    height: 46px;
+    color: inherit;
+    background: none;
+    border: 0;
+    font-size: 1.8rem;
+    line-height: 1;
+}
+
+.demo pre button:hover, .demo pre button:focus-visible
+{
+    color: #ffaf81;
+    outline-color: currentColor;
+}
+
+.demo pre button svg
+{
+    stroke-width: 1.5;
+}
+
+.demo pre [role="status"]
+{
+    display: block;
+    color: #ffbc97;
+    font: bold 1rem/1.5 system-ui, sans-serif;
+}
+
+/* Diagrams match the four working layouts below. */
+.choices
+{
+    grid-template-columns: 1.5fr repeat(4, 1fr);
+}
+
+.choices a
+{
+    text-align: center;
+    padding: 0.25em 0;
+    font-size: clamp(1rem, 1.28vw, 1.25rem);
+    text-decoration: none;
+}
+
+.diagram
+{
+    display: block;
+    border: var(--rule) solid;
+    aspect-ratio: 2.2;
+    max-width: 90%;
+    margin: 0 auto 0.45em;
+}
+
+.diagram::before, .diagram:not(.single)::after
+{
+    content: "";
+    display: block;
+}
+
+.diagram::before
+{
+    height: 20%;
+    border-bottom: var(--rule) solid;
+}
+
+.diagram::after
+{
+    height: 80%;
+    border-right: var(--rule) solid;
+    width: 50%;
+}
+
+.diagram.left::after
+{
+    width: 28.57%;
+}
+
+.diagram.right::after
+{
+    width: 71.43%;
+}
+
+.recipe:not(:target)
+{
+    display: none;
+}
+
+.recipe:target
+{
+    margin-top: 1.5rem;
+    padding: 1rem;
+    border: 2px solid;
+}
+
+.sample
+{
+    margin: 1em 0;
+    gap: 0.5rem;
+}
+
+.sample > div
+{
+    padding: 1em;
+    background: #ebe5d8;
+}
+
+.questions details
+{
+    border-bottom: 1px solid;
+    padding-block: 0.8em;
+}
+
+.questions summary
+{
+    font-weight: bold;
+}
+
+.questions p
+{
+    margin-top: 0.75em;
+    line-height: 1.5;
+}
+
+@media (max-width: 55rem)
+{
+    .demo .hero
+    {
+        display: grid;
+        padding-block: 2rem 0.75rem;
+    }
+
+    .hero img
+    {
+        position: static;
+        width: 100%;
+        margin-top: 1.25rem;
+    }
+
+    .demo h1
+    {
+        font-size: min(16vw, 7rem);
+    }
+
+    .hero p
+    {
+        font-size: clamp(1.25rem, 4vw, 1.65rem);
+        max-width: 32ch;
+        margin-block: 1em;
+    }
+
+    .actions
+    {
+        font-size: clamp(1rem, 3vw, 1.35rem);
+        gap: 0.75em;
+        flex-wrap: wrap;
+    }
+
+    .start, .questions
+    {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 1rem;
+    }
+
+    .choices
+    {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 1rem;
+    }
+
+    .choices h2
+    {
+        grid-column: 1 / -1;
+    }
+
+    .demo nav
+    {
+        gap: 0.8rem;
+    }
+}
+
+@media (max-width: 31rem)
+{
+    .demo nav
+    {
+        width: 100%;
+        gap: 0.25rem;
+    }
+
+    .demo header
+    {
+        padding-bottom: 0;
+    }
+}

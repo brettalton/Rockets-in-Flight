@@ -1,0 +1,182 @@
+/*
+ * Rockets in Flight | Copyright 2010 Brett Alton | GPL-3.0
+ * Put .rif on the page or on just the region that uses these defaults.
+ */
+
+.rif
+{
+    --ink: #101217;
+    --paper: #faf7ef;
+    --accent: #bd340d;
+    --gutter: clamp(1rem, 4vw, 3rem);
+    --gap: clamp(1.25rem, 4vw, 3rem);
+    --measure: 72rem;
+
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font: 1.125rem/1.55 system-ui, sans-serif;
+    overflow-wrap: anywhere;
+}
+
+.rif, .rif *, .rif *::before, .rif *::after
+{
+    box-sizing: border-box;
+}
+
+.rif :where(h1, h2, h3, p, ul, ol, pre)
+{
+    margin-block: 0;
+}
+
+.rif :where(h1, h2, h3)
+{
+    line-height: 1.08;
+    letter-spacing: -0.04em;
+    text-wrap: balance;
+}
+
+.rif :where(h1)
+{
+    font-size: clamp(2.75rem, 7vw, 6rem);
+}
+
+.rif :where(h2)
+{
+    font-size: clamp(1.65rem, 4vw, 2.5rem);
+}
+
+.rif :where(p, ul, ol)
+{
+    max-width: 66ch;
+}
+
+.rif :where(img, video, svg)
+{
+    max-width: 100%;
+    height: auto;
+}
+
+.rif a
+{
+    color: inherit;
+    text-underline-offset: 0.18em;
+}
+
+.rif a:hover
+{
+    color: var(--accent);
+}
+
+.rif :focus-visible
+{
+    outline: 3px solid var(--accent);
+    outline-offset: 4px;
+}
+
+.rif :where(button, summary)
+{
+    cursor: pointer;
+    font: inherit;
+}
+
+.rif :target
+{
+    scroll-margin-block-start: var(--gutter);
+}
+
+.rif .skip:not(:focus)
+{
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+}
+
+.rif .skip:focus
+{
+    position: absolute;
+    z-index: 1;
+    top: 1rem;
+    left: 1rem;
+    padding: 0.5rem 1rem;
+    background: var(--paper);
+}
+
+.rif .wrap
+{
+    width: min(100% - 2 * var(--gutter), var(--measure));
+    margin-inline: auto;
+}
+
+.rif .stack > * + *
+{
+    margin-block-start: 1em;
+}
+
+.rif .row
+{
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.5rem;
+}
+
+.rif .band
+{
+    border-block-start: 2px solid;
+    padding-block: var(--gap);
+}
+
+/* A narrow embed should stack even when its host has a wide viewport. */
+.rif .frame
+{
+    container-type: inline-size;
+}
+
+.rif .layout
+{
+    display: grid;
+    gap: var(--gap);
+    grid-template-columns: minmax(0, 1fr);
+}
+
+.rif .layout > *
+{
+    min-width: 0;
+}
+
+@container (min-width: 42rem)
+{
+    .rif .columns
+    {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .rif .left
+    {
+        grid-template-columns: 1fr 2.5fr;
+    }
+
+    .rif .right
+    {
+        grid-template-columns: 2.5fr 1fr;
+    }
+}
+
+@media print
+{
+    .rif
+    {
+        --paper: white;
+        --ink: black;
+        font-size: 11pt;
+    }
+
+    .rif .skip, .rif nav, .rif button
+    {
+        display: none;
+    }
+}

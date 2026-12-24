@@ -1,101 +1,153 @@
-<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.1//EN"
-	"http://www.w3.org/TR/xhtml11/DTD/xhtml11.dtd">
-<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="en" >
-	<head>
-		<title>Your Project &bull; Home</title>
-		<link rel="stylesheet"  media="screen" href="css/screen.css" />
-		<link rel="alternate" type="application/rss+xml" title="Your Project News" href="http://blog.brettalton.com/feed/" />
-	</head>
-	<body>
-		<div id="header">
-			<div class="container_16">
-				<h1><a href="index.html"></a></h1>
-				<div id="top_menu">
-						<ul>
-							<li><a href="#" class="selected first">Home</a></li>
-							<li><a href="#">Download</a></li><!-- copy this file and call it download.html. then change the link. do the same for the other links and pages -->
-							<li><a href="#">News</a></li>
-							<li><a href="#">Development</a></li>
-							<li><a href="#" class="last">Help &amp; Support</a></li>
-						</ul>
-				</div>
-				<!-- end #top_menu -->
-			</div>
-			<!-- end .container_16 -->
-		</div>
-		<!-- end #header -->
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="A two-file HTML and CSS starter for responsive project websites, with copyable layout examples.">
+    <title>Rockets in Flight | Project website starter</title>
+    <link rel="icon" href="assets/mark.svg">
+    <link rel="stylesheet" href="starter/rif.css">
+    <link rel="stylesheet" href="assets/demo.css">
+    <script defer src="assets/copy.js"></script>
+</head>
+<body class="rif demo">
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="wrap row" id="top">
+        <a class="brand" href="#top" aria-label="RIF home">
+            <img src="assets/mark.svg" alt="" width="80" height="48">RIF
+        </a>
+        <nav class="row" aria-label="Main">
+            <a href="#start">Quick start</a>
+            <a href="#layouts">Layouts</a>
+            <a href="#faq">FAQ</a>
+            <a href="https://github.com/brettalton/Rockets-in-Flight/tree/rif-v2">GitHub <svg aria-hidden="true" viewBox="0 0 20 20"><path d="M3 17 17 3M4 3h13v13"/></svg></a>
+        </nav>
+    </header>
 
-		<div id="slides">
-			<div class="container_16">
-				<div class="grid_1">
-					&nbsp; <!-- spacer -->
-				</div>
-				<div class="grid_7 slide">
-					<img src="img/slides/01.png" />
-				</div>
-				<div class="grid_7">
-					<div id="text">
-						<h1>slogan goes here...</h1>
-						<ul style="margin-left: 20px;">
-							<li>sub-slogan or project description can go here...<br />multiple lines if you have a lot to say</li>
-						</ul>
-					</div>
-					<!-- end #text -->
-					<a href="#" id="download">
-						<h2>Download now</h2>
-						<p>Your Project v1.0</p>
-					</a>
-				</div>
-				<div class="grid_1">
-					&nbsp; <!-- spacer -->
-				</div>
-			</div>
-			<!-- end .container_16 -->
-		</div>
-		<!-- end #slides -->
+    <main class="wrap" id="main">
+        <section class="hero band">
+            <h1>Rockets in<br>Flight<span>.</span></h1>
+            <p>A responsive starter for project websites. Plain HTML, one stylesheet and no build step.</p>
+            <div class="actions">
+                <a href="#start" class="primary">Get the starter <svg aria-hidden="true" viewBox="0 0 20 20"><path d="M10 1v17m-8-8 8 8 8-8"/></svg></a>
+                <a href="https://github.com/brettalton/Rockets-in-Flight/tree/rif-v2/starter">View source <svg aria-hidden="true" viewBox="0 0 20 20"><path d="M3 17 17 3M4 3h13v13"/></svg></a>
+            </div>
+            <img src="assets/launch.webp" alt="" width="1702" height="924" fetchpriority="high">
+        </section>
 
-		<div id="main">
-			<div class="container_16">
-				<div class="grid_8">
-					<h2>Welcome</h2>
-					<p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Etiam gravida orci accumsan arcu lobortis sed convallis tellus condimentum. Etiam eu turpis nec nibh mollis aliquam. Quisque blandit ipsum velit, id fermentum nulla. Suspendisse eget nisl eu libero porttitor commodo a eget nisl. Etiam sed lectus in mauris consectetur egestas vitae sed enim. Praesent tellus dui, sagittis ac faucibus varius, pellentesque in libero. In hac habitasse platea dictumst. Etiam hendrerit ornare dui vitae viverra. Mauris sed diam ut lectus auctor dictum ut ut mi. Fusce et magna lorem. Vivamus viverra dui sollicitudin orci sagittis in gravida sem dictum. Praesent pharetra dignissim ultrices. Cras congue scelerisque hendrerit. Nullam interdum tortor et mi tempus auctor. Nunc eget erat ante, at placerat justo.</p>
-					<h2>Why Your Project?</h2>
-					<p>Etiam sed lectus in mauris consectetur egestas vitae sed enim. Praesent tellus dui, sagittis ac faucibus varius, pellentesque in libero. In hac habitasse platea dictumst. Etiam hendrerit ornare dui vitae viverra.</p>
-<p>Mauris sed diam ut lectus auctor dictum ut ut mi. Fusce et magna lorem. Vivamus viverra dui sollicitudin orci sagittis in gravida sem dictum. Praesent pharetra dignissim ultrices. Cras congue scelerisque hendrerit. Nullam interdum tortor et mi tempus auctor. Nunc eget erat ante, at placerat justo.</p>
-					<h2>What's New?</h2>
-					<p>Mauris sed diam ut lectus auctor dictum ut ut mi. Fusce et magna lorem. Vivamus viverra dui sollicitudin orci sagittis in gravida sem dictum. Praesent pharetra dignissim ultrices. Cras congue scelerisque hendrerit.</p>
-<p>Nullam interdum tortor et mi tempus auctor. Nunc eget erat ante, at placerat justo.</p>
-				</div>
-				<!-- end grid_8 -->
-				<div class="grid_8">
-					<h2>Features</h2>
-					<p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Etiam gravida orci accumsan arcu lobortis sed convallis tellus condimentum.</p>
-					<ul>
-						<li>Etiam eu turpis nec nibh mollis aliquam.</li>
-						<li>Quisque blandit ipsum velit, id fermentum nulla.</li>
-						<li>Suspendisse eget nisl eu libero porttitor commodo a eget nisl.</li>
-					</ul>
-					<p>Fusce et magna lorem. Vivamus viverra dui sollicitudin orci sagittis in gravida sem dictum. Praesent pharetra dignissim ultrices. Cras congue scelerisque hendrerit. Nullam interdum tortor et mi tempus auctor. Nunc eget erat ante, at placerat justo.</p>
-					<p>Mauris sed diam ut lectus auctor dictum ut ut mi. Fusce et magna lorem. Vivamus viverra dui sollicitudin orci sagittis in gravida sem dictum. Praesent pharetra dignissim ultrices. Cras congue scelerisque hendrerit. Nullam interdum tortor et mi tempus auctor. Nunc eget erat ante, at placerat justo.</p>
-					<h2>What Are People Saying?</h2>
-					<p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Etiam gravida orci accumsan arcu lobortis sed convallis tellus condimentum. Fusce et magna lorem. Vivamus viverra dui sollicitudin orci sagittis in gravida sem dictum. Praesent pharetra dignissim ultrices. Cras congue scelerisque hendrerit.</p>
-					<p>Nullam interdum tortor et mi tempus auctor. Nunc eget erat ante, at placerat justo.</p>
-					<p>Mauris sed diam ut lectus auctor dictum ut ut mi. Fusce et magna lorem. Vivamus viverra dui sollicitudin orci sagittis in gravida sem dictum.</p>
-					<p>Praesent pharetra dignissim ultrices. Cras congue scelerisque hendrerit. Nullam interdum tortor et mi tempus auctor. Nunc eget erat ante, at placerat justo.</p>
-				</div>
-				<div class="clear"></div> <!--break-->
-			</div>
-			<!-- end .container_16 -->
-		</div>
-		<!-- end #main -->
+        <section id="start" class="band start">
+            <div>
+                <h2>Quick start</h2>
+                <p>Start with two files. Open <a href="starter/index.html">index.html</a> in your browser.</p>
+            </div>
+            <pre><code>git clone -b rif-v2 https://github.com/brettalton/Rockets-in-Flight.git
+cd Rockets-in-Flight/starter</code></pre>
+        </section>
 
-		<div id="footer">
-			<div class="container_16">
-				<p>Website design, Copyright &copy; 2010, <a href="http://www.gnu.org/licenses/gpl-3.0.html">GPLv3</a>, <a href="http://brettalton.com">Brett Alton</a>.</p>
-				<p>Website content, Copyright &copy; 2010, <a href="http://creativecommons.org/licenses/by-sa/2.5/">Creative Commons Attribution Share-alike</a>, <a href="index.html">Your Project</a>.</p>
-			</div>
-			<!-- end .container_16 -->
-		</div>
-		<!-- end #footer -->
-	</body>
+        <section class="band" id="layouts">
+            <div class="choices">
+                <h2>Layouts</h2>
+                <a href="#example-single"><span class="diagram single" aria-hidden="true"></span>Single column</a>
+                <a href="#example-columns"><span class="diagram columns" aria-hidden="true"></span>Two columns</a>
+                <a href="#example-left"><span class="diagram left" aria-hidden="true"></span>Sidebar left</a>
+                <a href="#example-right"><span class="diagram right" aria-hidden="true"></span>Sidebar right</a>
+            </div>
+
+            <!-- Each example has its own shareable URL and works without JavaScript. -->
+            <section class="recipe" id="example-single" aria-label="Single column" tabindex="-1">
+                <div class="row">
+                    <h3>Single column</h3>
+                    <a href="#layouts">Close example</a>
+                </div>
+                <div class="frame">
+                    <div class="layout sample">
+                        <div>Project guide</div>
+                    </div>
+                </div>
+                <pre><code>&lt;div class="frame"&gt;
+    &lt;div class="layout"&gt;
+        &lt;article&gt;Project guide&lt;/article&gt;
+    &lt;/div&gt;
+&lt;/div&gt;</code></pre>
+            </section>
+            <section class="recipe" id="example-columns" aria-label="Two columns" tabindex="-1">
+                <div class="row">
+                    <h3>Two columns</h3>
+                    <a href="#layouts">Close example</a>
+                </div>
+                <div class="frame">
+                    <div class="layout columns sample">
+                        <div>Setup</div>
+                        <div>Examples</div>
+                    </div>
+                </div>
+                <pre><code>&lt;div class="frame"&gt;
+    &lt;div class="layout columns"&gt;
+        &lt;section&gt;Setup&lt;/section&gt;
+        &lt;section&gt;Examples&lt;/section&gt;
+    &lt;/div&gt;
+&lt;/div&gt;</code></pre>
+            </section>
+            <section class="recipe" id="example-left" aria-label="Sidebar left" tabindex="-1">
+                <div class="row">
+                    <h3>Sidebar left</h3>
+                    <a href="#layouts">Close example</a>
+                </div>
+                <div class="frame">
+                    <div class="layout left sample">
+                        <div>Contents</div>
+                        <div>Guide</div>
+                    </div>
+                </div>
+                <pre><code>&lt;div class="frame"&gt;
+    &lt;div class="layout left"&gt;
+        &lt;nav&gt;Contents&lt;/nav&gt;
+        &lt;article&gt;Guide&lt;/article&gt;
+    &lt;/div&gt;
+&lt;/div&gt;</code></pre>
+            </section>
+            <section class="recipe" id="example-right" aria-label="Sidebar right" tabindex="-1">
+                <div class="row">
+                    <h3>Sidebar right</h3>
+                    <a href="#layouts">Close example</a>
+                </div>
+                <div class="frame">
+                    <div class="layout right sample">
+                        <div>Guide</div>
+                        <div>Related links</div>
+                    </div>
+                </div>
+                <pre><code>&lt;div class="frame"&gt;
+    &lt;div class="layout right"&gt;
+        &lt;article&gt;Guide&lt;/article&gt;
+        &lt;aside&gt;Related links&lt;/aside&gt;
+    &lt;/div&gt;
+&lt;/div&gt;</code></pre>
+            </section>
+        </section>
+
+        <section class="band questions" id="faq">
+            <h2>FAQ</h2>
+            <div>
+                <details>
+                    <summary>Can I use this without Git?</summary>
+                    <p>Save <a href="starter/index.html" download="index.html">index.html</a> and <a href="starter/rif.css" download="rif.css">rif.css</a> in the same folder. Open the HTML file and edit it in any text editor. The illustration and copy buttons belong to this demo.</p>
+                </details>
+                <details>
+                    <summary>How do I use a layout in an existing site?</summary>
+                    <p>Link <a href="starter/rif.css">rif.css</a>, add <code>class="rif"</code> to a wrapper and paste a <a href="#layouts">layout example</a> inside. Columns stack when the frame is narrower than 42rem, even inside a wide page.</p>
+                </details>
+                <details>
+                    <summary>What changed since the 960.gs template?</summary>
+                    <p>CSS Grid replaces the fixed 16-column layout. Navigation, headings and buttons use real text. For an existing site, follow the <a href="https://github.com/brettalton/Rockets-in-Flight/tree/rif-v2#migration-from-960gs">migration guide</a> before changing stylesheets.</p>
+                </details>
+            </div>
+        </section>
+    </main>
+
+    <footer class="wrap band row">
+        <small>Rockets in Flight v2. Original design © 2010 Brett Alton. <a href="https://github.com/brettalton/Rockets-in-Flight/blob/rif-v2/COPYING">GPLv3</a>.</small>
+        <a href="#top">Back to top</a>
+    </footer>
+</body>
 </html>

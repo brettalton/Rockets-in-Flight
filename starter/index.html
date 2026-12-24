@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="A two-file project page you can edit and open locally.">
+    <title>Project handbook</title>
+    <link rel="stylesheet" href="rif.css">
+</head>
+<body class="rif">
+    <a class="skip" href="#main">Skip to content</a>
+    <div class="wrap frame" id="top">
+        <header class="row band">
+            <strong>Project handbook</strong>
+            <nav class="row" aria-label="On this page">
+                <a href="#start">Getting started</a>
+                <a href="#customise">Customise</a>
+                <a href="#help">Help</a>
+            </nav>
+        </header>
+
+        <main id="main">
+            <!-- Change the heading, the description and the page title together. -->
+            <section class="band stack">
+                <h1>A home for your project.</h1>
+                <p>This page works from a folder on your computer. Use it to introduce a project, show how to use it and answer common questions.</p>
+                <a href="#start">Start editing</a>
+            </section>
+
+            <!-- Keep the reading order useful when the two columns stack. -->
+            <div class="band layout columns">
+                <section id="start" class="stack">
+                    <h2>Getting started</h2>
+                    <p>Keep <code>index.html</code> and <code>rif.css</code> together. Edit the text in a plain text editor and refresh your browser to see the result.</p>
+                </section>
+                <section id="customise" class="stack">
+                    <h2>Customise</h2>
+                    <p>Set <code>--paper</code> and <code>--ink</code> in the stylesheet. For a sidebar, change <code>columns</code> to <code>left</code> or <code>right</code>.</p>
+                </section>
+            </div>
+
+            <section id="help" class="band stack">
+                <h2>Help</h2>
+                <details>
+                    <summary>Where can I host this?</summary>
+                    <p>Any static host can serve these files. Keep the relative path to the stylesheet and check your links after uploading.</p>
+                </details>
+            </section>
+        </main>
+
+        <footer class="band row">
+            <small>Rockets in Flight. Design © 2010 Brett Alton, <a href="https://www.gnu.org/licenses/gpl-3.0.html">GPLv3</a>.</small>
+            <a href="#top">Back to top</a>
+        </footer>
+    </div>
+</body>
+</html>
