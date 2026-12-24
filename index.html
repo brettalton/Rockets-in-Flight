@@ -3,8 +3,8 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description" content="A two-file HTML and CSS starter for responsive project websites, with copyable layout examples.">
-    <title>Rockets in Flight | Project website starter</title>
+    <meta name="description" content="Start a project page with navigation, setup instructions and a code example. Download two files or copy a responsive layout into an existing site.">
+    <title>RIF | A project site in two files</title>
     <link rel="icon" href="assets/mark.svg">
     <link rel="stylesheet" href="starter/rif.css">
     <link rel="stylesheet" href="assets/demo.css">
@@ -17,36 +17,40 @@
             <img src="assets/mark.svg" alt="" width="80" height="48">RIF
         </a>
         <nav class="row" aria-label="Main">
-            <a href="#start">Quick start</a>
+            <a href="#start">Get the files</a>
             <a href="#layouts">Layouts</a>
-            <a href="#faq">FAQ</a>
-            <a href="https://github.com/brettalton/Rockets-in-Flight/tree/rif-v2">GitHub <svg aria-hidden="true" viewBox="0 0 20 20"><path d="M3 17 17 3M4 3h13v13"/></svg></a>
+            <a href="https://github.com/brettalton/Rockets-in-Flight">GitHub <svg aria-hidden="true" viewBox="0 0 20 20"><path d="M3 17 17 3M4 3h13v13"/></svg></a>
         </nav>
     </header>
 
     <main class="wrap" id="main">
         <section class="hero band">
-            <h1>Rockets in<br>Flight<span>.</span></h1>
-            <p>A responsive starter for project websites. Plain HTML, one stylesheet and no build step.</p>
+            <h1>A project site<br>in two files<span>.</span></h1>
+            <p>Give visitors setup steps and a working example. The menu wraps and columns stack on small screens.</p>
             <div class="actions">
-                <a href="#start" class="primary">Get the starter <svg aria-hidden="true" viewBox="0 0 20 20"><path d="M10 1v17m-8-8 8 8 8-8"/></svg></a>
-                <a href="https://github.com/brettalton/Rockets-in-Flight/tree/rif-v2/starter">View source <svg aria-hidden="true" viewBox="0 0 20 20"><path d="M3 17 17 3M4 3h13v13"/></svg></a>
+                <a href="starter/index.html" class="primary">Preview starter <svg aria-hidden="true" viewBox="0 0 20 20"><path d="M1 10h17m-8-8 8 8-8 8"/></svg></a>
+                <a href="#start">Get the files <svg aria-hidden="true" viewBox="0 0 20 20"><path d="M10 1v17m-8-8 8 8 8-8"/></svg></a>
             </div>
             <img src="assets/launch.webp" alt="" width="1702" height="924" fetchpriority="high">
         </section>
 
         <section id="start" class="band start">
-            <div>
-                <h2>Quick start</h2>
-                <p>Start with two files. Open <a href="starter/index.html">index.html</a> in your browser.</p>
+            <h2>Get the files</h2>
+            <div class="files">
+                <p>Save both files in one folder. Open <code>index.html</code> in a browser, edit the text and refresh. No install or build step.</p>
+                <div class="actions">
+                    <a href="starter/index.html" download="index.html">index.html <svg aria-hidden="true" viewBox="0 0 20 20"><path d="M10 1v12m-5-5 5 5 5-5M2 12v6h16v-6"/></svg></a>
+                    <a href="starter/rif.css" download="rif.css">rif.css <svg aria-hidden="true" viewBox="0 0 20 20"><path d="M10 1v12m-5-5 5 5 5-5M2 12v6h16v-6"/></svg></a>
+                </div>
             </div>
-            <pre><code>git clone -b rif-v2 https://github.com/brettalton/Rockets-in-Flight.git
-cd Rockets-in-Flight/starter</code></pre>
         </section>
 
         <section class="band" id="layouts">
             <div class="choices">
-                <h2>Layouts</h2>
+                <div>
+                    <h2>Layouts</h2>
+                    <p>Already have a site? Link <a href="starter/rif.css">rif.css</a> once and pick a layout to copy.</p>
+                </div>
                 <a href="#example-single"><span class="diagram single" aria-hidden="true"></span>Single column</a>
                 <a href="#example-columns"><span class="diagram columns" aria-hidden="true"></span>Two columns</a>
                 <a href="#example-left"><span class="diagram left" aria-hidden="true"></span>Sidebar left</a>
@@ -64,9 +68,9 @@ cd Rockets-in-Flight/starter</code></pre>
                         <div>Project guide</div>
                     </div>
                 </div>
-                <pre><code>&lt;div class="frame"&gt;
-    &lt;div class="layout"&gt;
-        &lt;article&gt;Project guide&lt;/article&gt;
+                <pre><code>&lt;div class="rif"&gt;
+    &lt;div class="frame"&gt;
+        &lt;article class="layout"&gt;Project guide&lt;/article&gt;
     &lt;/div&gt;
 &lt;/div&gt;</code></pre>
             </section>
@@ -81,10 +85,12 @@ cd Rockets-in-Flight/starter</code></pre>
                         <div>Examples</div>
                     </div>
                 </div>
-                <pre><code>&lt;div class="frame"&gt;
-    &lt;div class="layout columns"&gt;
-        &lt;section&gt;Setup&lt;/section&gt;
-        &lt;section&gt;Examples&lt;/section&gt;
+                <pre><code>&lt;div class="rif"&gt;
+    &lt;div class="frame"&gt;
+        &lt;div class="layout columns"&gt;
+            &lt;section&gt;Setup&lt;/section&gt;
+            &lt;section&gt;Examples&lt;/section&gt;
+        &lt;/div&gt;
     &lt;/div&gt;
 &lt;/div&gt;</code></pre>
             </section>
@@ -99,10 +105,12 @@ cd Rockets-in-Flight/starter</code></pre>
                         <div>Guide</div>
                     </div>
                 </div>
-                <pre><code>&lt;div class="frame"&gt;
-    &lt;div class="layout left"&gt;
-        &lt;nav&gt;Contents&lt;/nav&gt;
-        &lt;article&gt;Guide&lt;/article&gt;
+                <pre><code>&lt;div class="rif"&gt;
+    &lt;div class="frame"&gt;
+        &lt;div class="layout left"&gt;
+            &lt;nav&gt;Contents&lt;/nav&gt;
+            &lt;article&gt;Guide&lt;/article&gt;
+        &lt;/div&gt;
     &lt;/div&gt;
 &lt;/div&gt;</code></pre>
             </section>
@@ -117,37 +125,22 @@ cd Rockets-in-Flight/starter</code></pre>
                         <div>Related links</div>
                     </div>
                 </div>
-                <pre><code>&lt;div class="frame"&gt;
-    &lt;div class="layout right"&gt;
-        &lt;article&gt;Guide&lt;/article&gt;
-        &lt;aside&gt;Related links&lt;/aside&gt;
+                <pre><code>&lt;div class="rif"&gt;
+    &lt;div class="frame"&gt;
+        &lt;div class="layout right"&gt;
+            &lt;article&gt;Guide&lt;/article&gt;
+            &lt;aside&gt;Related links&lt;/aside&gt;
+        &lt;/div&gt;
     &lt;/div&gt;
 &lt;/div&gt;</code></pre>
             </section>
         </section>
-
-        <section class="band questions" id="faq">
-            <h2>FAQ</h2>
-            <div>
-                <details>
-                    <summary>Can I use this without Git?</summary>
-                    <p>Save <a href="starter/index.html" download="index.html">index.html</a> and <a href="starter/rif.css" download="rif.css">rif.css</a> in the same folder. Open the HTML file and edit it in any text editor. The illustration and copy buttons belong to this demo.</p>
-                </details>
-                <details>
-                    <summary>How do I use a layout in an existing site?</summary>
-                    <p>Link <a href="starter/rif.css">rif.css</a>, add <code>class="rif"</code> to a wrapper and paste a <a href="#layouts">layout example</a> inside. Columns stack when the frame is narrower than 42rem, even inside a wide page.</p>
-                </details>
-                <details>
-                    <summary>What changed since the 960.gs template?</summary>
-                    <p>CSS Grid replaces the fixed 16-column layout. Navigation, headings and buttons use real text. For an existing site, follow the <a href="https://github.com/brettalton/Rockets-in-Flight/tree/rif-v2#migration-from-960gs">migration guide</a> before changing stylesheets.</p>
-                </details>
-            </div>
-        </section>
     </main>
 
-    <footer class="wrap band row">
-        <small>Rockets in Flight v2. Original design © 2010 Brett Alton. <a href="https://github.com/brettalton/Rockets-in-Flight/blob/rif-v2/COPYING">GPLv3</a>.</small>
-        <a href="#top">Back to top</a>
+    <footer class="wrap row">
+        <a href="https://github.com/brettalton/Rockets-in-Flight#readme">Setup guide</a>
+        <a href="https://github.com/brettalton/Rockets-in-Flight/blob/master/COPYING">Licence</a>
+        <a href="#top">Back to top <svg aria-hidden="true" viewBox="0 0 20 20"><path d="M10 19V2m-8 8 8-8 8 8"/></svg></a>
     </footer>
 </body>
 </html>

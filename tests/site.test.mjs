@@ -49,6 +49,13 @@ async function checkWidths( page )
     {
         await page.setViewportSize( { width, height: 800 } );
         assert.equal( await page.evaluate( () => document.documentElement.scrollWidth ), width );
+        const illustration = page.locator( ".hero img" );
+
+        if ( await illustration.count() )
+        {
+            const top = await page.locator( ".hero" ).boundingBox();
+            assert.ok( ( await illustration.boundingBox() ).y >= top.y );
+        }
     }
 }
 
@@ -58,13 +65,26 @@ test( "the starter works without scripts, a server or external assets", async t 
     await checkWidths( page );
     assert.ok( await page.locator( ".hero img" ).evaluate( image => image.naturalWidth > 0 ) );
     assert.equal( await page.locator( "pre button" ).count(), 0 );
-    await page.getByText( "Get the starter" ).click();
+    await page.locator( ".actions a[href='#start']" ).click();
     assert.equal( page.url(), home + "#start" );
-    await page.locator( "#start a" ).click();
-    assert.equal( await page.title(), "Project handbook" );
+    assert.deepEqual( await page.locator( "#start [download]" ).evaluateAll( links =>
+        links.map( link => [ link.download, link.getAttribute( "href" ) ] ) ),
+    [ [ "index.html", "starter/index.html" ], [ "rif.css", "starter/rif.css" ] ] );
+    await page.getByText( "Preview starter" ).click();
+    assert.equal( await page.title(), "Project guide" );
     await checkWidths( page );
-    await page.getByText( "Where can I host this?" ).click();
-    assert.ok( await page.locator( "details[open] p" ).isVisible() );
+    await page.getByText( "Start editing" ).click();
+    assert.ok( page.url().endsWith( "#setup" ) );
+
+    // Follow the starter's first edit and check its effect on both screen sizes.
+    //
+    await page.locator( ".columns" ).evaluate( layout => layout.classList.replace( "columns", "right" ) );
+    const setup = page.locator( "#setup" );
+    const example = page.locator( "#example" );
+    assert.ok( ( await example.boundingBox() ).width < ( await setup.boundingBox() ).width );
+    await page.setViewportSize( { width: 320, height: 640 } );
+    assert.ok( ( await example.boundingBox() ).y > ( await setup.boundingBox() ).y );
+    assert.equal( await page.evaluate( () => document.documentElement.scrollWidth ), 320 );
 } );
 
 test( "all four recipes are direct links and preserve reading order in narrow frames", async t =>
@@ -95,12 +115,30 @@ test( "all four recipes are direct links and preserve reading order in narrow fr
     }
 } );
 
-test( "the clipboard receives only the code, with manual selection as a fallback", async t =>
+test( "each snippet works in a host page without the demo styles", async t =>
 {
     const page = await openSite( t );
-    const copy = page.locator( "#start button" );
-    const commands = await page.locator( "#start code" ).innerText();
-    assert.match( commands, /-b rif-v2 .*Rockets-in-Flight\.git\ncd Rockets-in-Flight\/starter$/ );
+    const snippets = await page.locator( "pre code" ).allTextContents();
+    assert.equal( snippets.length, 4 );
+
+    // A bare host catches snippets that accidentally rely on the demo's body class.
+    //
+    await page.setContent( '<main style="width: 960px">' + snippets.join( "" ) + '</main>' );
+    await page.addStyleTag( { path: "starter/rif.css" } );
+    const counts = () => page.locator( "main .layout" ).evaluateAll( layouts =>
+        layouts.map( layout => getComputedStyle( layout ).gridTemplateColumns.split( " " ).length ) );
+    assert.deepEqual( await counts(), [ 1, 2, 2, 2 ] );
+    await page.locator( "main" ).evaluate( main => main.style.width = "300px" );
+    assert.deepEqual( await counts(), [ 1, 1, 1, 1 ] );
+} );
+
+test( "the clipboard receives only the HTML, with manual selection as a fallback", async t =>
+{
+    const page = await openSite( t );
+    await page.getByText( "Sidebar right", { exact: true } ).first().click();
+    const copy = page.locator( "#example-right button" );
+    const snippet = await page.locator( "#example-right code" ).innerText();
+    assert.match( snippet, /class="layout right"/ );
 
     // Simulate permission outcomes without touching the user's clipboard.
     //
@@ -109,8 +147,8 @@ test( "the clipboard receives only the code, with manual selection as a fallback
         value: { writeText: text => window.copied = text }
     } ) );
     await copy.click();
-    assert.equal( await page.evaluate( () => window.copied ), commands );
+    assert.equal( await page.evaluate( () => window.copied ), snippet );
     await page.evaluate( () => Object.defineProperty( navigator, "clipboard", { value: null } ) );
     await copy.click();
-    assert.equal( await page.evaluate( () => getSelection().toString() ), commands );
+    assert.equal( await page.evaluate( () => getSelection().toString() ), snippet );
 } );

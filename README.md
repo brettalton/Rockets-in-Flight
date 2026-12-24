@@ -1,16 +1,20 @@
-# Rockets in Flight v2
+# RIF
 
-A two-file starting point for a project website. Open the HTML file in a
-browser, edit it and refresh. No build step, JavaScript, remote fonts or
-framework required.
+Give a project a home page with navigation, setup instructions and a code
+example. The menu wraps, columns stack in narrow spaces and keyboard users
+can skip straight to the content. The whole page runs from two local files.
 
-[Try the layouts](https://rif-v2.brettalton-web-tools-review.pages.dev/#layouts) ·
-[Open the starter](https://rif-v2.brettalton-web-tools-review.pages.dev/starter/)
+[Preview the starter](https://rif-v2.brettalton-web-tools-review.pages.dev/starter/) ·
+[Get both files](https://rif-v2.brettalton-web-tools-review.pages.dev/#start) ·
+[Copy a layout](https://rif-v2.brettalton-web-tools-review.pages.dev/#layouts)
 
 ## Start a site
 
+Save [index.html](starter/index.html) and [rif.css](starter/rif.css) in the
+same folder, or clone the repository.
+
 ```sh
-git clone -b rif-v2 https://github.com/brettalton/Rockets-in-Flight.git
+git clone https://github.com/brettalton/Rockets-in-Flight.git
 cd Rockets-in-Flight/starter
 ls -1
 ```
@@ -20,22 +24,30 @@ index.html
 rif.css
 ```
 
-Keep those two files together. Edit the title, description, navigation
-and sections in [index.html](starter/index.html). Change `--paper`,
-`--ink`, `--accent`, `--measure` and spacing in [rif.css](starter/rif.css).
-Check the text contrast after changing colours. Serve the contents of
-`starter/` from a static host. The root page is a separate demonstration
-with an illustration, four linked examples and optional copy buttons.
+1. Open `index.html` in a browser. Edit its title, description, headings
+   and example in a text editor. Refresh to see the changes.
+2. Try changing `band layout columns` to `band layout right`. The example
+   becomes a sidebar on wide screens and stays below Setup on a phone.
+3. Set `--paper`, `--ink` and `--accent` in `rif.css` to match your project.
+   Check the contrast and tab through the links.
+4. Publish the contents of `starter/` on a static host.
 
-## Add a sidebar to an existing page
+No package installation, server, JavaScript or build step is required.
+The illustration, layout gallery and copy controls live outside `starter/`.
 
-Link the stylesheet once. Put `rif` on a containing element to limit
-the styles to that part of the page. Here the guide precedes its
-related links in the document and on narrow screens.
+## Add a sidebar to an existing site
+
+Place `rif.css` beside the page and link it once in the document head.
 
 ```html
 <link rel="stylesheet" href="rif.css">
+```
 
+Paste this block wherever the guide should appear. The `rif` wrapper
+keeps these styles local to the guide. The surrounding page keeps its
+own type and layout.
+
+```html
 <div class="rif">
     <div class="wrap frame">
         <div class="layout right">
@@ -51,54 +63,34 @@ related links in the document and on narrow screens.
 </div>
 ```
 
-`frame` establishes the available width. The layout stacks below 42rem
-and in browsers without container queries. At wider sizes, choose a
-class based on the space each child needs.
+The `frame` supplies the available width. Below 42rem the sections
+stack in reading order, even in a narrow panel on a wide screen.
+Browsers without container queries use the stacked layout.
 
-| Classes | Children |
+| Classes | When to use them |
 | --- | --- |
-| `layout` | One column |
-| `layout columns` | Two equal columns |
-| `layout left` | Narrow left sidebar, wide main area |
-| `layout right` | Wide main area, narrow right sidebar |
+| `layout` | One article or guide |
+| `layout columns` | Two equally important examples |
+| `layout left` | Contents beside a guide |
+| `layout right` | A guide beside related links |
 
 Use `wrap` for gutters and a maximum width, `row` for wrapping navigation,
 `stack` for vertical spacing and `band` for a section with a top rule.
-Keep keyboard and reading order in the HTML. See the
-[container query guide](https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Containment/Container_queries)
-for how the frame controls the breakpoint.
-
-## Migration from 960.gs
-
-The [2010 template](https://github.com/brettalton/Rockets-in-Flight/tree/2b02e103e0ec1ddeed3f5538907c145ffe5e4ca1)
-used the [960 Grid System](https://960.gs/) with a reset, floated columns
-and image-based controls. The [UPX branch](https://github.com/brettalton/Rockets-in-Flight/tree/upx)
-contains a separate customised site. Neither needs to change to try v2.
-
-Migrate one section at a time. Replace `container_16` with `wrap frame`,
-wrap each pair of `grid_8` children in `layout columns` and remove empty
-spacers and clearing elements. Replace sprite links with text links.
-Once all sections have moved, remove the old grid and reset. Custom grid
-fractions require their own CSS. Check the page with a keyboard, at phone
-width and with JavaScript turned off.
 
 ## Test the checkout
 
-Tests use Node.js 20 or later, npm and an installed Google Chrome. The
-only development dependency is Playwright Core. From the repository root
-run the following commands.
+From the repository root, use Node.js 20 or later, npm and an installed
+Google Chrome. Playwright Core is the only development dependency.
 
 ```sh
 npm ci --ignore-scripts
 npm test
 ```
 
-The tests open local files, exercise all four layouts in narrow and wide
-containers, check clipboard fallback and run the starter with scripts
-disabled. The browser does not need a web server.
+Tests open local files, run the starter with scripts disabled and check
+the layouts and clipboard fallback.
 
 ## Licence
 
-Original design © 2010 Brett Alton. Distributed under [GPLv3](COPYING).
-The demo uses a new AI-generated rocket illustration. No illustration is
-needed for the starter.
+[GNU GPLv3](COPYING). The demo uses an AI-generated rocket illustration.
+The starter uses only HTML and CSS.

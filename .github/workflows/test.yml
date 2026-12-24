@@ -1,4 +1,4 @@
-name: Rockets in Flight checks
+name: RIF checks
 on:
   push:
     branches: [rif-v2, development, master]

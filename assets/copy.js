@@ -1,6 +1,6 @@
 "use strict";
 
-// Keep shell commands selectable on file URLs and when clipboard access is denied.
+// Keep layout snippets selectable on file URLs and when clipboard access is denied.
 //
 async function copyExample( code, status )
 {
@@ -17,7 +17,7 @@ async function copyExample( code, status )
     }
 }
 
-// Controls sit outside the code node so their labels never enter a pasted command.
+// Keep button labels out of pasted HTML.
 //
 function addCopyButton( code )
 {

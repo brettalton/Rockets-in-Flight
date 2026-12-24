@@ -3,55 +3,49 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description" content="A two-file project page you can edit and open locally.">
-    <title>Project handbook</title>
+    <meta name="description" content="Edit a project page, try a responsive layout and publish two static files.">
+    <title>Project guide</title>
     <link rel="stylesheet" href="rif.css">
 </head>
 <body class="rif">
     <a class="skip" href="#main">Skip to content</a>
     <div class="wrap frame" id="top">
         <header class="row band">
-            <strong>Project handbook</strong>
+            <strong>Project guide</strong>
             <nav class="row" aria-label="On this page">
-                <a href="#start">Getting started</a>
-                <a href="#customise">Customise</a>
-                <a href="#help">Help</a>
+                <a href="#setup">Setup</a>
+                <a href="#example">Example</a>
+                <a href="#publish">Publish</a>
             </nav>
         </header>
 
         <main id="main">
-            <!-- Change the heading, the description and the page title together. -->
+            <!-- Replace the introduction, page title and description together. -->
             <section class="band stack">
-                <h1>A home for your project.</h1>
-                <p>This page works from a folder on your computer. Use it to introduce a project, show how to use it and answer common questions.</p>
-                <a href="#start">Start editing</a>
+                <h1>Make this page yours.</h1>
+                <p>Use this space to tell people what your project does. Give them a first step, an example they can try and a way to check the result.</p>
+                <a href="#setup">Start editing</a>
             </section>
 
-            <!-- Keep the reading order useful when the two columns stack. -->
+            <!-- Both sections stay in reading order when there is room for only one column. -->
             <div class="band layout columns">
-                <section id="start" class="stack">
-                    <h2>Getting started</h2>
-                    <p>Keep <code>index.html</code> and <code>rif.css</code> together. Edit the text in a plain text editor and refresh your browser to see the result.</p>
+                <section id="setup" class="stack">
+                    <h2>Setup</h2>
+                    <p>Keep <code>index.html</code> and <code>rif.css</code> together. Open the HTML file in a text editor, change the heading and refresh your browser.</p>
                 </section>
-                <section id="customise" class="stack">
-                    <h2>Customise</h2>
-                    <p>Set <code>--paper</code> and <code>--ink</code> in the stylesheet. For a sidebar, change <code>columns</code> to <code>left</code> or <code>right</code>.</p>
+                <section id="example" class="stack">
+                    <h2>Example</h2>
+                    <p>Turn this section into a sidebar. Change <code>columns</code> to <code>right</code> in the opening tag.</p>
+                    <pre><code>&lt;div class="band layout right"&gt;</code></pre>
+                    <p>On a wide screen this example gets narrower. On a phone it stays below Setup.</p>
                 </section>
             </div>
 
-            <section id="help" class="band stack">
-                <h2>Help</h2>
-                <details>
-                    <summary>Where can I host this?</summary>
-                    <p>Any static host can serve these files. Keep the relative path to the stylesheet and check your links after uploading.</p>
-                </details>
+            <section id="publish" class="band stack">
+                <h2>Publish</h2>
+                <p>Upload both files to the same folder on your static host. Open the page on your phone and check that the navigation links reach each section.</p>
             </section>
         </main>
-
-        <footer class="band row">
-            <small>Rockets in Flight. Design © 2010 Brett Alton, <a href="https://www.gnu.org/licenses/gpl-3.0.html">GPLv3</a>.</small>
-            <a href="#top">Back to top</a>
-        </footer>
     </div>
 </body>
 </html>

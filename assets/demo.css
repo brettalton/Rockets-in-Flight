@@ -82,7 +82,10 @@
 {
     position: absolute;
     z-index: -1;
-    width: 70%;
+    width: 65%;
+    max-height: 94%;
+    object-fit: contain;
+    object-position: bottom right;
     right: 0;
     bottom: 2%;
     mix-blend-mode: multiply;
@@ -91,7 +94,7 @@
 .demo h1
 {
     width: fit-content;
-    font-size: min(8.35vw, 7.95rem);
+    font-size: min(7vw, 6.65rem);
     line-height: 0.97;
     letter-spacing: -0.047em;
     margin-inline-start: -0.045em;
@@ -106,9 +109,9 @@
 .hero p
 {
     margin-block: 0.95em;
-    font-size: min(2.05vw, 1.95rem);
-    line-height: 1.15;
-    max-width: 31%;
+    font-size: min(1.85vw, 1.75rem);
+    line-height: 1.25;
+    max-width: 33%;
     letter-spacing: -0.035em;
 }
 
@@ -142,22 +145,42 @@
     font-size: clamp(2.25rem, 3.65vw, 3.5rem);
 }
 
-.start, .questions, .choices
+.start, .choices
 {
     display: grid;
     gap: var(--gap);
-    grid-template-columns: 1fr 2.15fr;
+    grid-template-columns: 1.5fr 4fr;
 }
 
-.start
+.files
 {
+    display: flex;
     align-items: center;
+    justify-content: space-between;
+    gap: 1em;
+    flex-wrap: wrap;
 }
 
-.start p
+.files p
 {
-    max-width: 32ch;
-    margin-top: 0.4em;
+    flex: 1 1 22ch;
+    max-width: 45ch;
+}
+
+.files .actions
+{
+    font-size: clamp(1rem, 1.4vw, 1.3rem);
+    gap: 0.65em;
+}
+
+.files a
+{
+    border: 2px solid;
+    border-radius: 0.4em;
+    padding: 0.5em 0.8em;
+    gap: 0.65em;
+    font-weight: 650;
+    text-decoration: none;
 }
 
 .demo pre
@@ -211,7 +234,14 @@
     grid-template-columns: 1.5fr repeat(4, 1fr);
 }
 
-.choices a
+.choices p
+{
+    margin-top: 0.7em;
+    max-width: 26ch;
+    font-size: clamp(1rem, 1.28vw, 1.25rem);
+}
+
+.choices > a
 {
     text-align: center;
     padding: 0.25em 0;
@@ -281,21 +311,25 @@
     background: #ebe5d8;
 }
 
-.questions details
+.demo footer
 {
-    border-bottom: 1px solid;
-    padding-block: 0.8em;
+    border-top: 1px solid;
+    padding-block: 0.5rem;
+    font-size: clamp(0.95rem, 1.2vw, 1.15rem);
+    gap: 0.25em 1.2em;
 }
 
-.questions summary
+.demo footer a
 {
-    font-weight: bold;
+    display: inline-flex;
+    min-height: 44px;
+    align-items: center;
+    gap: 0.3em;
 }
 
-.questions p
+.demo footer a:last-child
 {
-    margin-top: 0.75em;
-    line-height: 1.5;
+    margin-left: auto;
 }
 
 @media (max-width: 55rem)
@@ -310,12 +344,13 @@
     {
         position: static;
         width: 100%;
+        max-height: none;
         margin-top: 1.25rem;
     }
 
     .demo h1
     {
-        font-size: min(16vw, 7rem);
+        font-size: min(13vw, 6rem);
     }
 
     .hero p
@@ -332,7 +367,7 @@
         flex-wrap: wrap;
     }
 
-    .start, .questions
+    .start
     {
         grid-template-columns: minmax(0, 1fr);
         gap: 1rem;
@@ -344,9 +379,14 @@
         gap: 1rem;
     }
 
-    .choices h2
+    .choices > div
     {
         grid-column: 1 / -1;
+    }
+
+    .choices p
+    {
+        max-width: 45ch;
     }
 
     .demo nav

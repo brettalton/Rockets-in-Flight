@@ -1,5 +1,5 @@
 /*
- * Rockets in Flight | Copyright 2010 Brett Alton | GPL-3.0
+ * RIF | Copyright 2010 Brett Alton | GPL-3.0
  * Put .rif on the page or on just the region that uses these defaults.
  */
 
@@ -74,7 +74,16 @@
     outline-offset: 4px;
 }
 
-.rif :where(button, summary)
+.rif pre
+{
+    padding: 1em;
+    background: var(--ink);
+    color: var(--paper);
+    border-radius: 0.4em;
+    white-space: pre-wrap;
+}
+
+.rif button
 {
     cursor: pointer;
     font: inherit;
