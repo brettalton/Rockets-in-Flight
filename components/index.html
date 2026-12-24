@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Components | RIF</title>
+    <link rel="icon" href="../assets/mark.svg">
+    <link rel="stylesheet" href="../starter/rif.css">
+    <link rel="stylesheet" href="../assets/demo.css">
+    <script defer src="../assets/copy.js"></script>
+    <script defer src="../starter/rif.js"></script>
+</head>
+<body class="rif demo">
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="wrap row">
+        <a class="brand" href="../index.html"><img src="../assets/mark.svg" alt="" width="80" height="48">RIF</a>
+        <nav class="row" aria-label="Components">
+            <a href="#menu">Menu</a><a href="#list">Filters</a><a href="#form">Form</a><a href="#table">Table</a>
+        </nav>
+    </header>
+    <main id="main" class="wrap">
+        <div class="band stack">
+            <h1>Components</h1>
+            <p>Save <a href="../starter/rif.css" download>rif.css</a> and <a href="../starter/rif.js" download>rif.js</a> beside your page. Paste these tags once in the document head. Each example includes its own wrapper.</p>
+            <pre><code>&lt;link rel="stylesheet" href="rif.css"&gt;
+&lt;script defer src="rif.js"&gt;&lt;/script&gt;</code></pre>
+        </div>
+        <section class="band stack" id="menu">
+            <h2>Mobile menu</h2>
+            <p>On small screens, open the menu and press Escape to return focus. Without the script, the links stay visible. Use a unique navigation ID for each menu.</p>
+            <div data-example>
+                <div class="rif">
+                    <div class="row" data-menu>
+                        <strong>Studio</strong>
+                        <button type="button" aria-controls="sections" aria-expanded="false" hidden>Menu</button>
+                        <nav id="sections" class="row" aria-label="Studio">
+                            <a href="#list">Work</a>
+                            <a href="#form">Estimate</a>
+                        </nav>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="band stack" id="list">
+            <h2>Filter a collection</h2>
+            <p>Each category in the list becomes a filter. Change the items and labels in your HTML. The full list works without JavaScript.</p>
+            <div data-example>
+                <div class="rif">
+                    <section data-catalogue aria-label="Projects">
+                        <div class="row">
+                            <h3>Work</h3>
+                            <div class="row filters" role="group" aria-label="Filter work" hidden></div>
+                        </div>
+                        <ul>
+                            <li class="row"><strong>Field guide</strong><span>Print</span></li>
+                            <li class="row"><strong>Summer festival</strong><span>Web</span></li>
+                            <li class="row"><strong>Trail map</strong><span>Print</span></li>
+                        </ul>
+                    </section>
+                </div>
+            </div>
+        </section>
+
+        <section class="band stack" id="form">
+            <h2>Estimate a project</h2>
+            <p>Try a different rate or number of hours. Your browser calculates the total locally. Set the currency with the three-letter code on the form.</p>
+            <div data-example>
+                <div class="rif">
+                    <form class="grid" data-estimate="CAD">
+                        <label>Hours<input name="hours" required type="number" min="0" step="0.25" inputmode="decimal" value="8"></label>
+                        <label>Hourly rate<input name="rate" required type="number" min="0" step="0.01" inputmode="decimal" value="75"></label>
+                        <div class="stack">
+                            <strong>Estimated fee</strong>
+                            <output>Multiply hours by the hourly rate.</output>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </section>
+
+        <section class="band stack" id="table">
+            <h2>Scrollable comparison</h2>
+            <p>Keep wide data inside its own keyboard-accessible scrolling area. The rest of the page stays at phone width.</p>
+            <div data-example>
+                <div class="rif">
+                    <div class="scroll" tabindex="0" role="region" aria-label="Workshop schedule">
+                        <table>
+                            <caption>Workshop schedule</caption>
+                            <thead>
+                                <tr><th scope="col">Session</th><th scope="col">Start</th><th scope="col">Duration</th><th scope="col">Location</th></tr>
+                            </thead>
+                            <tbody>
+                                <tr><th scope="row">Screen printing</th><td>10:00</td><td>90 minutes</td><td>Main studio</td></tr>
+                                <tr><th scope="row">Bookbinding</th><td>13:00</td><td>60 minutes</td><td>Print room</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+</body>
+</html>

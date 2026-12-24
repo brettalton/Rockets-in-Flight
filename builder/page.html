@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="A small illustration studio making posters and maps for the outdoors.">
+    <title>North Studio</title>
+    <link rel="icon" href="data:,">
+    <link rel="stylesheet" href="../starter/rif.css">
+    <script defer src="../starter/rif.js"></script>
+</head>
+<body class="rif site">
+    <a class="skip" href="#main">Skip to content</a>
+    <div class="wrap frame">
+        <header class="row mast" data-menu>
+            <strong id="brand">North Studio</strong>
+            <button type="button" aria-controls="links" aria-expanded="false" hidden>Menu</button>
+            <nav id="links" class="row" aria-label="Main">
+                <a href="#catalogue">Work</a>
+                <a href="#contact">Contact</a>
+            </nav>
+        </header>
+
+        <main id="main">
+            <section class="lead band">
+                <div class="stack">
+                    <h1>Prints for wild places.</h1>
+                    <p>A small illustration studio making posters and maps for the outdoors.</p>
+                    <a class="button" href="#catalogue">View work</a>
+                </div>
+                <img src="../assets/launch.webp" alt="A rocket rising above a forest and mountains">
+            </section>
+
+            <!-- Filter buttons are added only when scripting is available. -->
+            <section id="catalogue" data-catalogue aria-labelledby="collection">
+                <div class="row">
+                    <h2 id="collection">Selected work</h2>
+                    <div class="row filters" role="group" aria-label="Filter items" hidden></div>
+                </div>
+                <ul>
+                    <li class="row"><strong>Orbital trail</strong><span>Posters</span></li>
+                    <li class="row"><strong>Pacific ridges</strong><span>Maps</span></li>
+                </ul>
+            </section>
+
+            <section class="row band" id="contact">
+                <h2>Contact</h2>
+                <a href="mailto:hello@example.com">hello@example.com</a>
+            </section>
+        </main>
+    </div>
+</body>
+</html>

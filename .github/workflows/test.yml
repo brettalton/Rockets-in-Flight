@@ -1,7 +1,7 @@
 name: RIF checks
 on:
   push:
-    branches: [rif-v2, development, master]
+    branches: [responsive-starter, rif-v2, development, master]
   pull_request:
 permissions:
   contents: read

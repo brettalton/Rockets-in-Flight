@@ -175,6 +175,219 @@
     }
 }
 
+/* These controls work inside an existing page without a global reset. */
+.rif [hidden]
+{
+    display: none;
+}
+
+.rif :where(button, .button, input, select, textarea, nav a)
+{
+    min-height: 44px;
+    font: inherit;
+    touch-action: manipulation;
+}
+
+.rif :where(nav a, .button)
+{
+    display: inline-flex;
+    align-items: center;
+}
+
+.rif :where(input:not([type="checkbox"], [type="radio"]), select, textarea)
+{
+    display: block;
+    width: 100%;
+    min-width: 0;
+    margin-block-start: 0.25em;
+    padding: 0.55em;
+    border: 1px solid;
+    border-radius: 0.25rem;
+    background: var(--paper);
+    color: inherit;
+    font-size: max(1rem, 1em);
+}
+
+.rif :where(button, .button)
+{
+    color: inherit;
+    background: transparent;
+    border: 1px solid;
+    border-radius: 0.2rem;
+    padding: 0.5em 1em;
+}
+
+.rif .button, .rif .button:hover
+{
+    color: white;
+    background: var(--accent);
+    border-color: transparent;
+    text-decoration: none;
+    font-weight: bold;
+}
+
+.rif .button:hover
+{
+    text-decoration: underline;
+}
+
+.rif .grid
+{
+    display: grid;
+    gap: var(--gap);
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--tile, 16rem)), 1fr));
+}
+
+.rif .scroll
+{
+    overflow-x: auto;
+    overflow-wrap: normal;
+}
+
+.rif .scroll table
+{
+    min-width: 32rem;
+}
+
+.rif output
+{
+    display: block;
+}
+
+.rif table
+{
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.rif :where(th, td)
+{
+    text-align: start;
+    padding: 0.65em;
+    border-block-end: 1px solid;
+}
+
+.rif.site
+{
+    --paper: #fff;
+    --accent: #ae310d;
+    --measure: 80rem;
+    --gutter: clamp(1rem, 3vw, 2.5rem);
+    --gap: clamp(1.25rem, 2vw, 2rem);
+    font: 400 clamp(1rem, 2vw, 1.45rem)/1.4 "Helvetica Neue", Arial, sans-serif;
+    letter-spacing: -0.02em;
+}
+
+.rif.site :where(h1, h2, #brand, li strong)
+{
+    font-family: "Arial Black", "Helvetica Neue", Arial, sans-serif;
+    font-weight: 900;
+    letter-spacing: -0.045em;
+    line-height: 1.04;
+}
+
+.rif.site h1
+{
+    font-size: clamp(2.45rem, 7.6vw, 6.5rem);
+    line-height: 0.99;
+}
+
+.rif.site :where(h2, li strong)
+{
+    font-size: clamp(1.65rem, 4vw, 3.75rem);
+}
+
+.rif.site #brand
+{
+    font-size: clamp(1.5rem, 3.2vw, 3rem);
+    max-width: 75%;
+}
+
+.rif.site .mast
+{
+    padding-block: 1rem;
+}
+
+.rif.site nav a
+{
+    text-decoration: none;
+    font-weight: 600;
+}
+
+.rif.site .lead
+{
+    display: grid;
+    align-items: center;
+    gap: var(--gap);
+}
+
+.rif.site .lead img
+{
+    width: 100%;
+    max-height: 66vh;
+    object-fit: contain;
+}
+
+.rif [data-catalogue] :where(.row, ul)
+{
+    max-width: none;
+    padding: 0;
+    margin: 0;
+}
+
+.rif [data-catalogue] > .row, .rif [data-catalogue] li
+{
+    padding-block: 1rem;
+    border-top: 2px solid;
+}
+
+.rif .filters button
+{
+    border: 0;
+    background: transparent;
+    padding: 0 0.2em;
+    font-weight: bold;
+}
+
+.rif .filters [aria-pressed="true"]
+{
+    color: var(--accent);
+    text-decoration: underline 0.15em;
+    text-underline-offset: 0.35em;
+}
+
+@container (min-width: 42rem)
+{
+    .rif.site .lead:has(img)
+    {
+        grid-template-columns: 45% minmax(0, 1fr);
+    }
+}
+
+@media (max-width: 38rem)
+{
+    .rif.site h1
+    {
+        font-size: clamp(2.35rem, 12vw, 4rem);
+    }
+
+    .rif.site .mast
+    {
+        gap: 0.45rem;
+    }
+
+    .rif.site #brand
+    {
+        max-width: calc(100% - 6rem);
+    }
+
+    .rif [data-menu] nav
+    {
+        flex-basis: 100%;
+        justify-content: flex-start;
+    }
+}
+
 @media print
 {
     .rif
@@ -184,8 +397,18 @@
         font-size: 11pt;
     }
 
-    .rif .skip, .rif nav, .rif button
+    .rif .skip, .rif nav, .rif button, .rif .button
     {
         display: none;
+    }
+
+    .rif [data-catalogue] li[hidden]
+    {
+        display: flex;
+    }
+
+    .rif .scroll
+    {
+        overflow: visible;
     }
 }

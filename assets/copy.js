@@ -35,4 +35,15 @@ function addCopyButton( code )
     code.after( button, status );
 }
 
+// Capture the actual markup before rif.js adds its runtime controls.
+//
+for ( const example of document.querySelectorAll( "[data-example]" ) )
+{
+    const pre = document.createElement( "pre" );
+    const code = document.createElement( "code" );
+    code.textContent = example.innerHTML.replace( /^ {16}/gm, "" ).trim();
+    pre.append( code );
+    example.after( pre );
+}
+
 document.querySelectorAll( "pre > code" ).forEach( addCopyButton );

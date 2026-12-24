@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { after, before, test } from "node:test";
 import { chromium } from "playwright-core";
+import { fileURLToPath } from "node:url";
 
 const home = new URL( "../index.html", import.meta.url ).href;
 let browser;
@@ -70,7 +71,7 @@ test( "the starter works without scripts, a server or external assets", async t 
     assert.deepEqual( await page.locator( "#start [download]" ).evaluateAll( links =>
         links.map( link => [ link.download, link.getAttribute( "href" ) ] ) ),
     [ [ "index.html", "starter/index.html" ], [ "rif.css", "starter/rif.css" ] ] );
-    await page.getByText( "Preview starter" ).click();
+    await page.getByText( "Preview the starter" ).click();
     assert.equal( await page.title(), "Project guide" );
     await checkWidths( page );
     await page.getByText( "Start editing" ).click();
@@ -151,4 +152,115 @@ test( "the clipboard receives only the HTML, with manual selection as a fallback
     await page.evaluate( () => Object.defineProperty( navigator, "clipboard", { value: null } ) );
     await copy.click();
     assert.equal( await page.evaluate( () => getSelection().toString() ), snippet );
+} );
+
+// Let the browser use normal fetch semantics without opening a port or contacting a server.
+//
+async function openBuilder( t )
+{
+    const page = await browser.newPage( { hasTouch: true, viewport: { width: 390, height: 844 } } );
+    const errors = [];
+    const paths = new Set( [
+        "builder/index.html", "builder/builder.js", "builder/builder.css", "builder/page.html",
+        "starter/rif.css", "starter/rif.js", "assets/launch.webp", "assets/mark.svg"
+    ] );
+    page.on( "pageerror", error => errors.push( error.message ) );
+    t.after( async () =>
+    {
+        await page.close();
+        assert.deepEqual( errors, [] );
+    } );
+    await page.route( "http://rif.test/**", route =>
+    {
+        const path = new URL( route.request().url() ).pathname.slice( 1 );
+
+        if ( !paths.has( path ) )
+        {
+
+            return route.abort();
+        }
+
+        return route.fulfill( { path: fileURLToPath( new URL( path, home ) ) } );
+    } );
+    await page.goto( "http://rif.test/builder/index.html" );
+    await page.waitForSelector( "#save:enabled" );
+
+    return page;
+}
+
+test( "mobile editing, preset switching and a complete standalone HTML export", async t =>
+{
+    const page = await openBuilder( t );
+    const headline = "Ink & paper <studio>";
+    await page.fill( "#headline", headline );
+    await page.selectOption( "#preset", "event" );
+    await page.selectOption( "#preset", "portfolio" );
+    assert.equal( await page.inputValue( "#headline" ), headline );
+    await page.tap( "#show" );
+    await page.tap( "[data-width='320']" );
+    const preview = page.frameLocator( "iframe" );
+    await preview.getByText( headline ).waitFor();
+    assert.equal( await preview.locator( "body" ).evaluate( body => body.scrollWidth ), 320 );
+    await preview.getByText( "Menu" ).tap();
+    await preview.getByText( "Contact", { exact: true } ).first().waitFor();
+    await page.keyboard.press( "Escape" );
+    assert.ok( await preview.locator( "nav" ).isHidden() );
+
+    // Read the complete file before the native download dialog can interrupt CI.
+    //
+    await page.evaluate( () =>
+    {
+        HTMLAnchorElement.prototype.click = function ()
+        {
+            window.exported = { url: this.href, name: this.download };
+        };
+    } );
+    await page.tap( "#save" );
+    assert.equal( await page.evaluate( () => window.exported.name ), "index.html" );
+    const html = await page.evaluate( async () => ( await fetch( window.exported.url ) ).text() );
+    assert.match( html, /data:image\/webp;base64,/ );
+    assert.doesNotMatch( html, /script src=|rel="stylesheet"/ );
+
+    const offline = await browser.newPage();
+    t.after( () => offline.close() );
+    await offline.context().setOffline( true );
+    await offline.setContent( html );
+    assert.equal( await offline.textContent( "h1" ), headline );
+    await offline.getByRole( "button", { name: "Maps" } ).click();
+    assert.equal( await offline.locator( "li:visible" ).count(), 1 );
+    assert.equal( await offline.locator( "li:visible strong" ).textContent(), "Pacific ridges" );
+} );
+
+test( "WordPress fallback preserves edits, escapes markup and omits local image data", async t =>
+{
+    const page = await openBuilder( t );
+    await page.evaluate( () => Object.defineProperty( navigator, "clipboard", { value: null } ) );
+    await page.selectOption( "#preset", "services" );
+    await page.fill( "#name", "Fine & <Co>" );
+    await page.fill( "#email", "hello+work@example.com" );
+    await page.click( "#add" );
+    const row = page.locator( ".item" ).last();
+    await row.locator( "input" ).first().fill( "Book covers" );
+    await row.locator( "input" ).last().fill( "Print" );
+    await page.click( "#copy" );
+    const blocks = await page.inputValue( "#markup" );
+    assert.match( blocks, /<!-- wp:heading -->/ );
+    assert.match( blocks, /Book covers/ );
+    assert.match( blocks, /Fine &amp; &lt;Co&gt;/ );
+    assert.match( blocks, /mailto:hello%2Bwork@example.com/ );
+    assert.doesNotMatch( blocks, /(?:<script|data:image)/ );
+} );
+
+test( "the components keep controls independent and validate fee estimates", async t =>
+{
+    const page = await openSite( t );
+    await page.goto( new URL( "components/index.html", home ).href );
+    await checkWidths( page );
+    await page.fill( "[name=hours]", "2.5" );
+    assert.match( await page.textContent( "output" ), /187[.,]50/ );
+    await page.fill( "[name=rate]", "-1" );
+    assert.match( await page.textContent( "output" ), /valid/ );
+    await page.getByRole( "button", { name: "Print", exact: true } ).click();
+    assert.equal( await page.locator( "#list li:visible" ).count(), 2 );
+    assert.doesNotMatch( await page.locator( "#list code" ).innerText(), /aria-pressed/ );
 } );

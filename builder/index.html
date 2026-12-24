@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>RIF | Page builder</title>
+    <link rel="icon" href="../assets/mark.svg">
+    <link rel="stylesheet" href="builder.css">
+    <script defer src="builder.js"></script>
+</head>
+<body>
+    <header>
+        <a class="brand" href="../index.html"><img alt="" src="../assets/mark.svg">RIF</a>
+        <h1>Page builder</h1>
+        <a class="guide" href="../index.html">Starter kit</a>
+        <button id="save" type="submit" form="settings" disabled>
+            <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 1v14m-6-6 6 6 6-6M3 15v6h18v-6"/></svg>Save HTML
+        </button>
+    </header>
+    <noscript>Use the <a href="page.html">editable portfolio file</a> or enable JavaScript for the builder.</noscript>
+    <main>
+        <form id="settings" autocomplete="off">
+            <div class="row">
+                <h2>Page settings</h2>
+                <button type="button" class="switch" id="show">Preview</button>
+            </div>
+            <label>Template
+                <select id="preset">
+                    <option value="portfolio">Portfolio</option>
+                    <option value="services">Services</option>
+                    <option value="event">Event</option>
+                </select>
+            </label>
+            <label>Name<input id="name" required maxlength="64" value="North Studio"></label>
+            <label>Headline<input id="headline" required maxlength="120" value="Prints for wild places."></label>
+            <label>Intro<textarea id="intro" required maxlength="420" rows="3">A small illustration studio making posters and maps for the outdoors.</textarea></label>
+            <label>Email<input type="email" required id="email" maxlength="180" value="hello@example.com"></label>
+            <fieldset>
+                <legend>Accent</legend>
+                <div class="swatches">
+                    <input type="radio" name="accent" aria-label="Rust" value="#ae310d" style="--color:#ae310d" checked>
+                    <input type="radio" name="accent" aria-label="Cobalt" value="#224cb5" style="--color:#224cb5">
+                    <input type="radio" name="accent" aria-label="Teal" value="#086f6e" style="--color:#086f6e">
+                    <input type="radio" name="accent" aria-label="Violet" value="#6945ab" style="--color:#6945ab">
+                </div>
+            </fieldset>
+            <div class="row">
+                <button type="button" id="choose"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 17V3M6 9l6-6 6 6M3 15v6h18v-6"/></svg>Choose image</button>
+                <button type="button" class="plain" id="remove">Remove</button>
+                <input type="file" id="file" accept="image/jpeg,image/png,image/webp" hidden>
+            </div>
+            <label id="description" hidden>Image description<input id="alt" maxlength="250"></label>
+            <button id="copy" type="button" disabled>Copy WordPress blocks</button>
+            <p id="status" role="status"></p>
+            <label id="manual" hidden>Copy this into the WordPress code editor<textarea id="markup" rows="5" readonly></textarea></label>
+            <fieldset id="entries">
+                <legend>Selected work</legend>
+                <div id="items"></div>
+                <button type="button" id="add">Add item</button>
+            </fieldset>
+            <p>Save HTML includes your image, styles and scripts in one file. WordPress uses editable text blocks with your theme’s styles. Add images in the Media Library.</p>
+            <a href="../wordpress/index.html">Install the RIF block theme</a>
+        </form>
+        <section id="view" aria-labelledby="preview">
+            <div class="row">
+                <h2 id="preview">Preview</h2>
+                <button type="button" class="switch" id="edit">Edit</button>
+                <div class="sizes" role="group" aria-label="Preview width in pixels">
+                    <button data-width="320" aria-pressed="false">320</button>
+                    <button data-width="390" aria-pressed="false">390</button>
+                    <button data-width="768" aria-pressed="false">768</button>
+                    <button data-width="fit" aria-pressed="true">Fit</button>
+                </div>
+            </div>
+            <div class="stage">
+                <iframe title="Your page" sandbox="allow-scripts" src="page.html"></iframe>
+            </div>
+        </section>
+    </main>
+    <template id="item">
+        <div class="item">
+            <label>Title<input maxlength="100" required></label>
+            <label>Category<input maxlength="50" required></label>
+            <button type="button" class="plain">Remove item</button>
+        </div>
+    </template>
+</body>
+</html>
