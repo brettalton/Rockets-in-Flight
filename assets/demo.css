@@ -406,7 +406,7 @@
         max-width: 45ch;
     }
 
-    .demo nav
+    .demo header nav.row
     {
         gap: 0.8rem;
     }
@@ -414,7 +414,7 @@
 
 @media (max-width: 31rem)
 {
-    .demo nav
+    .demo header nav.row
     {
         width: 100%;
         gap: 0.25rem;
@@ -428,7 +428,7 @@
 
 @media (max-width: 23rem)
 {
-    .demo nav
+    .demo header nav.row
     {
         font-size: 0.92rem;
     }

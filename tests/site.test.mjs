@@ -54,6 +54,11 @@ async function checkWidths( page )
 
         if ( await illustration.count() )
         {
+            // A single orphaned link wastes a full row above the design on a small phone.
+            //
+            const rows = await page.locator( "header nav a" ).evaluateAll( links =>
+                links.map( link => link.getBoundingClientRect().top ) );
+            assert.equal( new Set( rows ).size, 1 );
             const top = await page.locator( ".hero" ).boundingBox();
             assert.ok( ( await illustration.boundingBox() ).y >= top.y );
         }
