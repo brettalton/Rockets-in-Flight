@@ -353,9 +353,17 @@ iframe
         padding-block: 0.35rem;
     }
 
+    /* Keep a real viewport while editing. An iframe refreshed under display:none can
+       finish loading with a zero-sized document even after the frame is revealed. */
+    main > form, #view
+    {
+        grid-area: 1 / 1;
+    }
+
     body:not(.viewing) #view, .viewing form
     {
-        display: none;
+        visibility: hidden;
+        pointer-events: none;
     }
 
     #view

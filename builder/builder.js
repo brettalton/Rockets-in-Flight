@@ -17,6 +17,7 @@ let original;
 let artwork;
 let templateKey;
 let timer;
+let pendingView;
 let reading = false;
 const drafts = new Map();
 const images = {};
@@ -288,10 +289,12 @@ function fileURL()
     return URL.createObjectURL( new Blob( [ pageHTML( original, currentDesign() ) ], { type: "text/html;charset=utf-8" } ) );
 }
 
-function preview( anchor )
+function preview()
 {
+    clearTimeout( timer );
+    timer = null;
     const html = pageHTML( original, currentDesign() );
-    frame.srcdoc = html.replace( "<body ", '<body data-preview="' + anchor + '" ' );
+    frame.srcdoc = html.replace( "<body ", '<body data-preview="' + pendingView + '" ' );
 }
 
 // Recompute numbering and available actions after changing the order or arrangement.
@@ -336,13 +339,21 @@ function refresh()
     const section = document.activeElement?.closest( ".section, #contact-fields" );
     const index = groups.indexOf( section );
     const ids = pageIds( groups.map( group => ( { label: group.querySelector( ".short" ).value.trim() } ) ) );
-    const anchor = section?.id === "contact-fields" ? "#contact" : index < 0 ? "" : "#" + ids[index];
-    timer = setTimeout( () => preview( anchor ), 120 );
+    pendingView = section?.id === "contact-fields" ? "#contact" : index < 0 ? "" : "#" + ids[index];
+    timer = setTimeout( preview, 120 );
 }
 
 function displayPreview( visible )
 {
     document.body.classList.toggle( "viewing", visible );
+
+    // Finish the last edit before the first tap in the preview can change the page.
+    //
+    if ( visible && timer )
+    {
+        preview();
+    }
+
     byId( visible ? "edit" : "show" ).focus();
 }
 
@@ -642,18 +653,45 @@ function connectWidths()
     }
 }
 
-// Bundle only local, trusted starter files. A saved page needs no server or build step.
+// Some static hosts answer a missing asset with their home page and a successful status.
+// Retry once without the cached response. Never embed an error page in a saved design.
 //
-async function source( path, binary = false )
+async function source( path, retry = true )
 {
-    const response = await fetch( path );
 
-    if ( !response.ok )
+    try
     {
-        throw new Error( "Starter file unavailable." );
-    }
+        const response = await fetch( path, { cache: retry ? "default" : "reload" } );
+        const type = response.headers.get( "content-type" ) || "";
 
-    return binary ? response.blob() : response.text();
+        if ( !response.ok || ( !path.endsWith( ".html" ) && type.startsWith( "text/html" ) ) )
+        {
+            throw new Error( "Starter file unavailable." );
+        }
+
+        if ( path.endsWith( ".webp" ) )
+        {
+            const picture = new Image();
+            const data = await response.arrayBuffer();
+            picture.src = await readImage( new Blob( [ data ], { type: "image/webp" } ) );
+            await picture.decode();
+
+            return picture.src;
+        }
+
+        return await response.text();
+    }
+    catch ( error )
+    {
+
+        if ( retry )
+        {
+
+            return source( path, false );
+        }
+
+        throw error;
+    }
 }
 
 async function start()
@@ -666,7 +704,7 @@ async function start()
 
     const [ html, css, js, image, coast ] = await Promise.all( [
         source( "page.html" ), source( "../starter/rif.css" ), source( "../starter/rif.js" ),
-        source( "../assets/launch.webp", true ), source( "../assets/inlet.webp", true )
+        source( "../assets/launch.webp" ), source( "../assets/inlet.webp" )
     ] );
     const page = new DOMParser().parseFromString( html, "text/html" );
     const style = page.createElement( "style" );
@@ -676,8 +714,8 @@ async function start()
     const script = page.createElement( "script" );
     script.textContent = js;
     page.body.append( script );
-    images.rocket = { image: await readImage( image ), small: "../assets/launch.webp", alt: page.querySelector( "img" ).alt };
-    images.coast = { image: await readImage( coast ), small: "../assets/inlet.webp", alt: "A red cabin beside a forested inlet" };
+    images.rocket = { image, small: "../assets/launch.webp", alt: page.querySelector( "img" ).alt };
+    images.coast = { image: coast, small: "../assets/inlet.webp", alt: "A red cabin beside a forested inlet" };
     images.press = { small: "../assets/press.webp" };
     pictures.coast = images.coast.image;
     pictures.rocket = images.rocket.image;
@@ -687,7 +725,7 @@ async function start()
     await Promise.all( [ "press", "eve", "kai", "maya" ].map( async ( key, i ) =>
     {
         const path = i === 0 ? images.press.small : "../assets/portrait-" + i + ".webp";
-        pictures[key] = await readImage( await source( path, true ) );
+        pictures[key] = await source( path );
     } ) );
     original = page;
     prepareGallery();
@@ -720,8 +758,19 @@ async function start()
 start().catch( () =>
 {
     const link = document.createElement( "a" );
-    link.href = "https://responsive-starter.brettalton-web-tools-review.pages.dev/builder/";
-    link.textContent = "Open the online builder";
-    statusLine.replaceChildren( link, " or run a static server in the project folder." );
+    const local = location.protocol === "file:";
+    link.href = local ? "https://responsive-starter.brettalton-web-tools-review.pages.dev/builder/" : location.href;
+    link.textContent = local ? "Open the online builder" : "Reload the builder";
+
+    if ( !local )
+    {
+        link.addEventListener( "click", event =>
+        {
+            event.preventDefault();
+            location.reload();
+        } );
+    }
+
+    statusLine.replaceChildren( "Some starter files could not load. ", link, local ? " or run a static server in the project folder." : "." );
     form.prepend( statusLine );
 } );

@@ -205,10 +205,15 @@ test( "mobile editing, preset switching and a complete standalone HTML export", 
     await page.selectOption( "#preset", "event" );
     await page.selectOption( "#preset", "portfolio" );
     assert.equal( await page.inputValue( "#headline" ), headline );
+    assert.equal( await page.inputValue( "#mode" ), "page" );
     await page.tap( "#show" );
+    const preview = page.frameLocator( "#view iframe" );
+    await preview.locator( "body[data-mode=page] h1" ).waitFor( { state: "attached" } );
     await page.tap( "[data-width='320']" );
-    const preview = page.frameLocator( "iframe" );
+    await page.waitForFunction( () => document.querySelector( "#view iframe" ).clientWidth === 320 );
+
     await preview.getByText( headline ).waitFor();
+    assert.ok( await page.locator( "#settings" ).isHidden() );
     assert.equal( await preview.locator( "body" ).evaluate( body => body.scrollWidth ), 320 );
     await preview.getByText( "Menu" ).tap();
     await preview.getByText( "Contact", { exact: true } ).first().waitFor();
@@ -609,4 +614,33 @@ test( "folder export refuses existing files and writes the full set to an empty 
     await page.tap( "#done" );
     await page.waitForSelector( "#files a", { state: "detached" } );
     assert.equal( await page.locator( "#files a" ).count(), 0 );
+} );
+
+// A host can return the fallback HTML document under the URL of a missing portrait.
+//
+test( "retry a transient fallback and prevent a broken picture from entering a download", async t =>
+{
+    const page = await openBuilder( t );
+    const url = "http://rif.test/assets/portrait-3.webp";
+    let attempts = 0;
+    await page.route( url, route =>
+    {
+        attempts++;
+
+        return attempts === 1 ? route.fulfill( { contentType: "text/html", body: "<h1>Home</h1>" } ) : route.fallback();
+    } );
+    await page.reload();
+    await page.waitForSelector( "#save:enabled" );
+    assert.equal( attempts, 2 );
+    await page.selectOption( "#preset", "studio" );
+    const html = await savePage( page );
+    assert.equal( ( html.match( /<img src="data:image\/webp/g ) || [] ).length, 7 );
+    await page.route( url, route => route.fulfill( { contentType: "image/webp", body: "not an image" } ) );
+    await page.reload();
+    await page.getByText( "Reload the builder" ).waitFor();
+    assert.ok( await page.isDisabled( "#save" ) );
+    assert.ok( await page.isDisabled( "#separate" ) );
+    await page.unroute( url );
+    await page.getByText( "Reload the builder" ).tap();
+    await page.waitForSelector( "#save:enabled" );
 } );
